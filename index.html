@@ -590,7 +590,7 @@
             giftTrigger.classList.remove('shake');
             void giftTrigger.offsetWidth;
             giftTrigger.classList.add('shake');
-            giftCountLabel.textContent = giftShakes < 5 ? `再甩 ${5 - giftShakes} 次` : '宝丽来掉出来了！';
+            giftCountLabel.textContent = giftShakes < 5 ? `再甩 ${5 - giftShakes} 次` : '礼物掉出来了！';
             if (giftShakes === 5) {
                 giftTrigger.classList.add('is-opening');
                 setTimeout(() => polaroidOverlay.classList.add('show'), 360);
