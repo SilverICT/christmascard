@@ -432,9 +432,11 @@
         let isOpen = false;
         let toastTimer = null;
         let inkReady = false;
-        let inkProgress = 0;
         let inkRaf = null;
         let cleanedCanvas = null;
+        let glyphBoxes = [];
+        let glyphProgress = [];
+        let layoutCache = null;
 
         function showToast(message) {
             hugToast.textContent = message;
@@ -443,107 +445,239 @@
             toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3000);
         }
 
-        // 将 image.jpg 抠出深色笔迹像素，去掉冷灰底色，实现与纸张融合
+        // 1. 抠底 + 落款加浓 + 连通域拆字（无矩形遮罩、无合并边缘）
         function buildCleanedInk() {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
-                const w = img.naturalWidth;
-                const h = img.naturalHeight;
+                const srcW = img.naturalWidth;
+                const srcH = img.naturalHeight;
+                // 降采样到合理宽度做连通域分析，兼顾速度与笔画精度
+                const targetW = Math.min(720, srcW);
+                const scale = targetW / srcW;
+                const w = targetW;
+                const h = Math.max(1, Math.round(srcH * scale));
+
                 const off = document.createElement('canvas');
                 off.width = w;
                 off.height = h;
                 const octx = off.getContext('2d');
-                octx.drawImage(img, 0, 0);
+                octx.drawImage(img, 0, 0, w, h);
 
                 try {
-                    const data = octx.getImageData(0, 0, w, h);
-                    const px = data.data;
-                    for (let i = 0; i < px.length; i += 4) {
-                        const lum = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114);
-                        // 亮色背景变透明，深色笔迹保留并压成暖深墨色
-                        if (lum > 188) {
-                            px[i + 3] = 0;
-                        } else {
-                            const alpha = Math.min(255, Math.max(0, Math.round((188 - lum) * 3.1)));
-                            px[i] = 52;
-                            px[i + 1] = 48;
-                            px[i + 2] = 46;
-                            px[i + 3] = alpha;
+                    const imgData = octx.getImageData(0, 0, w, h);
+                    const px = imgData.data;
+                    const mask = new Uint8Array(w * h);
+
+                    for (let y = 0; y < h; y++) {
+                        const isSignatureZone = y > h * 0.72 && xCheck;
+                        for (let x = 0; x < w; x++) {
+                            const idx = (y * w + x) * 4;
+                            const lum = px[idx] * 0.299 + px[idx + 1] * 0.587 + px[idx + 2] * 0.114;
+                            // 底部落款区域放宽阈值，让 Love. Silver. 更清晰
+                            const inSign = y > h * 0.70 && x > w * 0.35;
+                            const threshold = inSign ? 216 : 196;
+
+                            if (lum < threshold) {
+                                const strength = (threshold - lum) / threshold;
+                                const boost = inSign ? 1.45 : 1.15;
+                                const alpha = Math.min(255, Math.round(Math.pow(strength, 0.72) * 255 * boost));
+                                px[idx] = 44;
+                                px[idx + 1] = 40;
+                                px[idx + 2] = 38;
+                                px[idx + 3] = alpha;
+                                if (alpha > 75) mask[y * w + x] = 1;
+                            } else {
+                                px[idx + 3] = 0;
+                            }
                         }
                     }
-                    octx.putImageData(data, 0, 0);
+
+                    octx.putImageData(imgData, 0, 0);
                     cleanedCanvas = off;
+                    glyphBoxes = extractGlyphBoxes(mask, w, h);
+                    glyphProgress = new Float32Array(glyphBoxes.length);
                 } catch (_) {
-                    // 若本地 file:// 触发跨域限制则回退原图
                     cleanedCanvas = img;
+                    glyphBoxes = [{ x: 0, y: 0, w: srcW, h: srcH, line: 0 }];
+                    glyphProgress = new Float32Array(1);
                 }
+
                 inkReady = true;
+                layoutCache = null;
                 renderInkFrame(isOpen ? 1 : 0);
             };
             img.src = 'image.jpg';
         }
 
-        function renderInkFrame(progress) {
+        const xCheck = true;
+
+        function extractGlyphBoxes(mask, w, h) {
+            const visited = new Uint8Array(w * h);
+            const boxes = [];
+            const dirs = [
+                [1, 0], [-1, 0], [0, 1], [0, -1],
+                [1, 1], [1, -1], [-1, 1], [-1, -1]
+            ];
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const start = y * w + x;
+                    if (!mask[start] || visited[start]) continue;
+
+                    let minX = x, maxX = x, minY = y, maxY = y, count = 0;
+                    const queue = [start];
+                    visited[start] = 1;
+
+                    for (let q = 0; q < queue.length; q++) {
+                        const curr = queue[q];
+                        const cx = curr % w;
+                        const cy = (curr - cx) / w;
+                        count++;
+                        if (cx < minX) minX = cx;
+                        if (cx > maxX) maxX = cx;
+                        if (cy < minY) minY = cy;
+                        if (cy > maxY) maxY = cy;
+
+                        for (let d = 0; d < dirs.length; d++) {
+                            const nx = cx + dirs[d][0];
+                            const ny = cy + dirs[d][1];
+                            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                            const nIdx = ny * w + nx;
+                            if (mask[nIdx] && !visited[nIdx]) {
+                                visited[nIdx] = 1;
+                                queue.push(nIdx);
+                            }
+                        }
+                    }
+
+                    const bw = maxX - minX + 1;
+                    const bh = maxY - minY + 1;
+                    // 过滤极小噪点，保留字块与标点/点画
+                    if (count >= 6 || (bw >= 3 && bh >= 3)) {
+                        const pad = 2;
+                        boxes.push({
+                            x: Math.max(0, minX - pad),
+                            y: Math.max(0, minY - pad),
+                            w: Math.min(w - Math.max(0, minX - pad), bw + pad * 2),
+                            h: Math.min(h - Math.max(0, minY - pad), bh + pad * 2),
+                            cy: (minY + maxY) * 0.5,
+                            cx: (minX + maxX) * 0.5
+                        });
+                    }
+                }
+            }
+
+            // 按行聚类后从左到右排序，接近真实书写顺序
+            const lineTol = Math.max(16, h * 0.045);
+            boxes.sort((a, b) => {
+                if (Math.abs(a.cy - b.cy) < lineTol) return a.cx - b.cx;
+                return a.cy - b.cy;
+            });
+            return boxes;
+        }
+
+        function computeLayout(cw, ch) {
+            if (!cleanedCanvas) return null;
+            const iw = cleanedCanvas.width;
+            const ih = cleanedCanvas.height;
+            const scale = Math.min(cw / iw, ch / ih);
+            return {
+                scale,
+                dx: (cw - iw * scale) / 2,
+                dy: (ch - ih * scale) / 2
+            };
+        }
+
+        function renderInkFrame(globalDoneRatio = 0) {
             const rect = inkCanvas.parentElement.getBoundingClientRect();
             const cw = Math.max(1, Math.floor(rect.width));
             const ch = Math.max(1, Math.floor(rect.height));
             if (inkCanvas.width !== cw || inkCanvas.height !== ch) {
                 inkCanvas.width = cw;
                 inkCanvas.height = ch;
+                layoutCache = null;
             }
             inkCtx.clearRect(0, 0, cw, ch);
             if (!inkReady || !cleanedCanvas) return;
 
-            const iw = cleanedCanvas.width;
-            const ih = cleanedCanvas.height;
-            const scale = Math.min(cw / iw, ch / ih);
-            const dw = iw * scale;
-            const dh = ih * scale;
-            const dx = (cw - dw) / 2;
-            const dy = (ch - dh) / 2;
+            if (!layoutCache) layoutCache = computeLayout(cw, ch);
+            const { scale, dx, dy } = layoutCache;
 
-            // 先画整张笔迹的极淡底稿，再按笔锋进度扫出实心墨迹
-            inkCtx.save();
-            inkCtx.globalAlpha = 0.08;
-            inkCtx.drawImage(cleanedCanvas, dx, dy, dw, dh);
-            inkCtx.restore();
+            if (globalDoneRatio >= 1 && glyphProgress.every((v) => v >= 1)) {
+                inkCtx.drawImage(cleanedCanvas, dx, dy, cleanedCanvas.width * scale, cleanedCanvas.height * scale);
+                return;
+            }
 
-            const revealH = dh * Math.min(1, Math.max(0, progress));
-            const feather = Math.max(18, dh * 0.08);
-            inkCtx.save();
-            inkCtx.beginPath();
-            inkCtx.rect(dx, dy, dw, revealH);
-            inkCtx.clip();
-            inkCtx.drawImage(cleanedCanvas, dx, dy, dw, dh);
+            for (let i = 0; i < glyphBoxes.length; i++) {
+                const p = glyphProgress[i];
+                if (p <= 0) continue;
+                const b = glyphBoxes[i];
+                const tx = dx + b.x * scale;
+                const ty = dy + b.y * scale;
+                const tw = b.w * scale;
+                const th = b.h * scale;
 
-            // 笔锋边缘柔和过渡
-            const grad = inkCtx.createLinearGradient(0, dy + revealH - feather, 0, dy + revealH);
-            grad.addColorStop(0, 'rgba(227,226,221,0)');
-            grad.addColorStop(1, 'rgba(227,226,221,0.75)');
-            inkCtx.fillStyle = grad;
-            inkCtx.fillRect(dx, dy + revealH - feather, dw, feather);
-            inkCtx.restore();
+                // 轻微落笔放大与淡入，模拟逐字写完
+                const ease = p < 1 ? 1 - Math.pow(1 - p, 2.2) : 1;
+                const popScale = 1 + (1 - ease) * 0.14;
+                const cx = tx + tw * 0.5;
+                const cy = ty + th * 0.5;
+
+                inkCtx.save();
+                inkCtx.globalAlpha = Math.min(1, ease * 1.15);
+                inkCtx.translate(cx, cy);
+                inkCtx.scale(popScale, popScale);
+                inkCtx.drawImage(
+                    cleanedCanvas,
+                    b.x, b.y, b.w, b.h,
+                    -tw * 0.5, -th * 0.5, tw, th
+                );
+                inkCtx.restore();
+            }
         }
 
-        function playWritingAnimation(duration = 2800) {
+        function playWritingAnimation(totalDuration = 4200) {
+            if (!inkReady || !glyphBoxes.length) return;
             if (inkRaf) cancelAnimationFrame(inkRaf);
+
+            const n = glyphBoxes.length;
+            glyphProgress = new Float32Array(n);
             const start = performance.now();
-            inkProgress = 0;
+            const perGlyphSpan = Math.min(0.18, Math.max(0.06, 2.2 / n));
+
             function step(now) {
-                const t = Math.min(1, (now - start) / duration);
-                // 缓动模拟落笔节奏
-                inkProgress = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-                renderInkFrame(inkProgress);
-                if (t < 1) {
+                const t = (now - start) / totalDuration;
+                let allDone = true;
+
+                for (let i = 0; i < n; i++) {
+                    const startAt = (i / Math.max(1, n - 1)) * (1 - perGlyphSpan);
+                    const local = (t - startAt) / perGlyphSpan;
+                    if (local <= 0) {
+                        glyphProgress[i] = 0;
+                        allDone = false;
+                    } else if (local >= 1) {
+                        glyphProgress[i] = 1;
+                    } else {
+                        glyphProgress[i] = local;
+                        allDone = false;
+                    }
+                }
+
+                renderInkFrame(allDone ? 1 : t);
+                if (!allDone) {
                     inkRaf = requestAnimationFrame(step);
                 }
             }
+
             inkRaf = requestAnimationFrame(step);
         }
 
         buildCleanedInk();
-        window.addEventListener('resize', () => renderInkFrame(isOpen ? Math.max(inkProgress, 0.2) : 0));
+        window.addEventListener('resize', () => {
+            layoutCache = null;
+            renderInkFrame(isOpen ? 1 : 0);
+        });
 
         replayInkBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -553,7 +687,7 @@
                 openHint.style.opacity = '0';
                 openHint.style.pointerEvents = 'none';
             }
-            playWritingAnimation(2800);
+            playWritingAnimation(4200);
         });
 
         function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
@@ -590,7 +724,7 @@
                 openHint.style.pointerEvents = 'none';
                 if (bgmAudio.paused) playMp3Only();
                 spawnConfettiBurst();
-                setTimeout(() => playWritingAnimation(3000), 450);
+                setTimeout(() => playWritingAnimation(4200), 500);
             }
         });
 
