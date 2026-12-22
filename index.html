@@ -67,6 +67,9 @@
             font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
         }
         .hud .glass-btn > span:not(:first-child) { display: none; }
+        .volume-control { height:36px; display:flex; align-items:center; gap:6px; padding:0 10px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.24); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 8px 20px rgba(0,0,0,.28); color:#f8f4ef; }
+        .volume-control input { width:78px; height:4px; margin:0; accent-color:#f8f4ef; cursor:pointer; }
+        @media(max-width:640px) { .volume-control { gap:4px; padding:0 8px; } .volume-control input { width:58px; } }
 
         .scene {
             position: relative;
@@ -447,8 +450,8 @@
         </button>
         <button id="music-toggle" class="glass-btn" type="button" aria-label="播放背景音乐" title="播放或暂停背景音乐">
             <span id="music-icon" aria-hidden="true">🎵</span>
-            <span id="music-text">aespajgb.mp3</span>
         </button>
+        <label class="volume-control" title="调节背景音乐音量"><span aria-hidden="true">🔉</span><input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="背景音乐音量"></label>
     </div>
 
     <div class="scene">
@@ -478,7 +481,7 @@
                     </div>
                     <div class="actions-group">
                         <button id="hug-btn" class="card-action-btn" type="button">
-                            <span>give me kiss and love</span>
+                            <span>give me kiss and hug</span>
                             <span>💋🤍</span>
                         </button>
                         <button id="close-btn" class="close-btn" type="button">合上贺卡</button>
@@ -541,7 +544,7 @@
 
     <div id="polaroid-overlay" class="polaroid-overlay" role="dialog" aria-modal="true" aria-label="圣诞宝丽来">
         <button class="polaroid-close" type="button" aria-label="关闭宝丽来"></button>
-        <div class="polaroid-card"><img class="polaroid-image" src="flip.png" onerror="this.onerror=null;this.src='flip.avif'" alt="宝丽来照片"><div class="polaroid-caption">CHRISTMAS · 2026</div><div class="polaroid-note">Merry Christmas, my seababy ♡</div></div>
+        <div class="polaroid-card"><img class="polaroid-image" src="flip.png" onerror="this.onerror=null;this.src='flip.avif'" alt="宝丽来照片"><div class="polaroid-caption">CHRISTMAS · 2026</div><div class="polaroid-note">Merry Christmas, my Seababy ♡</div></div>
     </div>
 
     <div id="kiss-popup" role="dialog" aria-modal="true" aria-label="像素小人亲亲动画">
@@ -565,7 +568,9 @@
         const bgmAudio = document.getElementById('bgm-audio');
         const musicToggle = document.getElementById('music-toggle');
         const musicIcon = document.getElementById('music-icon');
-        const musicText = document.getElementById('music-text');
+        const musicVolume = document.getElementById('music-volume');
+        bgmAudio.volume = Number(musicVolume.value);
+        musicVolume.addEventListener('input', () => { bgmAudio.volume = Number(musicVolume.value); });
         const inkLayer = document.getElementById('ink-layer');
         const giftTrigger = document.getElementById('gift-trigger');
         const giftCountLabel = document.getElementById('gift-count');
@@ -921,7 +926,6 @@
         bgmAudio.addEventListener('pause', syncAudioUI);
         bgmAudio.addEventListener('error', () => {
             syncAudioUI();
-            musicText.textContent = '未找到 aespajgb.mp3';
             showToast('请确认 aespajgb.mp3 与 index.html 在同一目录');
         });
 
