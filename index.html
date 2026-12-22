@@ -22,28 +22,13 @@
             user-select: none; -webkit-tap-highlight-color: transparent;
         }
         #fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 35; }
-        #blizzard-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 45; display: none; touch-action: none; cursor: grab; }
-        #blizzard-canvas.active { display: block; }
-        #wipe-progress {
-            position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 48; display: none;
-            padding: 6px 14px; border-radius: 999px; background: rgba(34, 31, 29, 0.78); color: #f8f4ef;
-            font-size: 12.5px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.22); pointer-events: none;
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-        }
-        #wipe-progress.active { display: inline-block; }
-        .hud { position: fixed; top: 16px; right: 16px; z-index: 55; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; max-width: 95vw; }
+        .hud { position: fixed; top: 16px; right: 16px; z-index: 55; display: flex; gap: 8px; }
         .glass-btn {
             background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.24); color: #f8f4ef; padding: 6px 12px; border-radius: 999px;
             font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
         }
-        .vol-wrap {
-            display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.24);
-            color: #f8f4ef; font-size: 11.5px; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-        }
-        #vol-slider { width: 68px; accent-color: #f5d061; cursor: pointer; }
         .scene { position: relative; z-index: 10; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; perspective: 1800px; }
         .card-wrapper {
             --card-w: min(42vw, 310px); --card-h: min(74vh, 502px);
@@ -71,8 +56,21 @@
         .inside-right { border-radius: 0 6px 6px 0; box-shadow: inset 16px 0 26px -12px rgba(45, 40, 36, 0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 9%; text-align: center; }
         .crease-line-left { position: absolute; top: 0; right: 0; width: 28px; height: 100%; background: linear-gradient(270deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%); pointer-events: none; z-index: 10; }
         .crease-line-right { position: absolute; top: 0; left: 0; width: 28px; height: 100%; background: linear-gradient(90deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%); pointer-events: none; z-index: 10; }
-        .handwriting-frame { position: relative; width: 100%; height: 100%; padding: 5% 4% 5% 5%; display: flex; align-items: center; justify-content: center; }
-        #ink-canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+        /* 左页手写图：自然融进纸面，不裁字、不报跨域错 */
+        .handwriting-frame {
+            position: relative; width: 100%; height: 100%; padding: 6% 5% 6% 6%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .handwriting-img {
+            width: 100%; height: 100%; object-fit: contain; object-position: center center;
+            display: block; pointer-events: none;
+            mix-blend-mode: multiply;
+            filter: contrast(1.16) brightness(1.06) saturate(0.75);
+            -webkit-mask-image: radial-gradient(ellipse 94% 94% at 50% 50%, #000 76%, rgba(0,0,0,0.45) 92%, transparent 100%);
+            mask-image: radial-gradient(ellipse 94% 94% at 50% 50%, #000 76%, rgba(0,0,0,0.45) 92%, transparent 100%);
+        }
+
         .tape-label { background: #e9e4d1; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); font-family: 'Courier New', Courier, monospace; font-weight: 700; letter-spacing: 0.14em; line-height: 1; position: absolute; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 1px; }
         .greeting-group { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 8px; }
         .editorial-title { font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; letter-spacing: 0.1em; font-weight: 500; font-size: clamp(12px, 1.5vw, 16px); color: var(--ink-main); }
@@ -100,13 +98,10 @@
 <body>
     <audio id="bgm-audio" src="aespajgb.mp3" preload="auto" loop playsinline></audio>
     <canvas id="fx-canvas"></canvas>
-    <canvas id="blizzard-canvas"></canvas>
-    <div id="wipe-progress">擦开积雪：0% / 70%</div>
 
     <div class="hud">
         <button id="snow-toggle" class="glass-btn" type="button"><span>❄️</span><span id="snow-text">来点雪花吧😉</span></button>
         <button id="music-toggle" class="glass-btn" type="button"><span id="music-icon">🎵</span><span id="music-text">aespajgb.mp3</span></button>
-        <div class="vol-wrap" title="调节音量"><span>🔊</span><input id="vol-slider" type="range" min="0" max="100" value="80"></div>
     </div>
 
     <div class="scene">
@@ -149,5 +144,4 @@
                             <circle cx="166" cy="58" r="10" fill="#f2f3f5"/><circle cx="160" cy="54" r="6" fill="#f2f3f5"/><circle cx="172" cy="54" r="6" fill="#f2f3f5"/><circle cx="162" cy="64" r="6" fill="#f2f3f5"/><circle cx="171" cy="63" r="6" fill="#f2f3f5"/>
                             <path d="M110,126 C132,114 176,120 198,138 C202,144 196,154 188,150 C166,134 134,130 114,140 C106,142 104,130 110,126 Z" fill="#f2f3f5"/>
                             <circle cx="128" cy="160" r="3" fill="#1c1c1c"/><circle cx="178" cy="168" r="3" fill="#1c1c1c"/>
-                            <ellipse cx="150" cy="168" rx="11" ry="15" transform="rotate(8 150 168)" fill="#1d1e20"/>
-                            <path d="M150,186 Q156,192 162,184" fill="none" stroke="#2c2c2c" stroke-width="1.6" stroke-linecap="
+                            <ellipse cx="150" cy="1
