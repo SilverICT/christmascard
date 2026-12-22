@@ -106,26 +106,23 @@
             cursor: default;
         }
 
-        .card-right-base {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 0 6px 6px 0;
-            transform-style: preserve-3d;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
-            z-index: 1;
-        }
-
+        .card-right-base,
         .card-front-flap {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            transform-origin: left center;
             transform-style: preserve-3d;
+        }
+
+        .card-right-base {
+            border-radius: 0 6px 6px 0;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+        }
+
+        .card-front-flap {
+            transform-origin: left center;
             transition: transform 1.2s cubic-bezier(0.22, 0.85, 0.32, 1.04);
             z-index: 20;
         }
@@ -136,10 +133,7 @@
 
         .card-face {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
             overflow: hidden;
@@ -155,183 +149,13 @@
         }
 
         .cover-front {
-            transform: translateZ(1px);
             background: linear-gradient(145deg, #d8222a 0%, var(--red-cover) 60%, #a8141b 100%);
             border-radius: 2px 6px 6px 2px;
             box-shadow: inset 3px 0 8px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.5);
             z-index: 2;
         }
 
-        .cover-svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-            pointer-events: none;
-        }
+        .cover-svg { width: 100%; height: 100%; display: block; }
 
         .inside-left {
-            transform: rotateY(180deg) translateZ(1px);
-            border-radius: 6px 0 0 6px;
-            box-shadow: inset -18px 0 28px -12px rgba(45, 40, 36, 0.22);
-        }
-
-        .inside-right {
-            border-radius: 0 6px 6px 0;
-            box-shadow: inset 18px 0 28px -12px rgba(45, 40, 36, 0.22);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10% 8% 8%;
-            text-align: center;
-        }
-
-        .crease-line-left {
-            position: absolute;
-            top: 0; right: 0; width: 32px; height: 100%;
-            background: linear-gradient(270deg, rgba(38, 34, 30, 0.24) 0%, rgba(38, 34, 30, 0.07) 55%, transparent 100%);
-            pointer-events: none;
-            z-index: 10;
-        }
-
-        .crease-line-right {
-            position: absolute;
-            top: 0; left: 0; width: 32px; height: 100%;
-            background: linear-gradient(90deg, rgba(38, 34, 30, 0.24) 0%, rgba(38, 34, 30, 0.07) 55%, transparent 100%);
-            pointer-events: none;
-            z-index: 10;
-        }
-
-        .handwriting-frame {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            padding: 5% 4% 5% 5%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #ink-layer {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #ink-layer canvas,
-        #ink-layer img {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
-            object-fit: contain;
-            display: block;
-            pointer-events: none;
-        }
-
-        #ink-layer img.fallback-multiply {
-            width: 100%;
-            height: 100%;
-            mix-blend-mode: multiply;
-            filter: contrast(1.45) brightness(1.08);
-        }
-
-        .tape-label {
-            background: #e9e4d1;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            line-height: 1;
-            position: absolute;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 4px 10px;
-            border-radius: 1px;
-            pointer-events: none;
-        }
-
-        .greeting-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            flex: 1;
-            gap: 6px;
-        }
-
-        .editorial-title {
-            font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-            letter-spacing: 0.12em;
-            font-weight: 600;
-            font-size: clamp(14px, 1.8vw, 20px);
-            color: var(--ink-main);
-        }
-
-        .mini-tree-svg {
-            width: min(68%, 118px);
-            height: auto;
-            display: block;
-        }
-
-        .gift-box-btn {
-            background: transparent;
-            border: 0;
-            font-size: clamp(22px, 3vw, 28px);
-            line-height: 1;
-            cursor: pointer;
-            padding: 2px 6px;
-            margin-top: -4px;
-            transition: transform 0.2s ease;
-            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.16));
-        }
-
-        .gift-box-btn:hover { transform: scale(1.12); }
-        .gift-box-btn:active { transform: scale(0.92); }
-        .gift-box-btn.unlocked { filter: drop-shadow(0 0 8px rgba(200, 29, 37, 0.45)); }
-
-        .actions-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 7px;
-            margin-top: 4px;
-        }
-
-        .card-action-btn {
-            background: rgba(168, 44, 50, 0.08);
-            border: 1px solid rgba(150, 48, 52, 0.26);
-            color: #7d292d;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-family: Georgia, 'PingFang SC', sans-serif;
-        }
-
-        .close-btn {
-            background: transparent;
-            border: 0;
-            color: #7a6f68;
-            font-size: 11px;
-            text-decoration: underline;
-            text-underline-offset: 4px;
-            cursor: pointer;
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-        }
-
-        #open-hint {
-            margin-top: 22px;
-            color: #f5efe6;
-            font-size: 16px;
-            letter-spacing: 0.16em;
-            transition: opacity 0.3s ease;
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-            pointer-events: none
+            transform: rotateY(180
