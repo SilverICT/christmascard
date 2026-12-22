@@ -329,7 +329,6 @@
     <canvas id="fx-canvas"></canvas>
 
     <div class="hud">
-        <button id="replay-ink" class="glass-btn" type="button">✍️ 重播笔迹</button>
         <button id="snow-toggle" class="glass-btn" type="button">
             <span>❄️</span>
             <span id="snow-text">雪花：柔</span>
@@ -352,7 +351,7 @@
                     </div>
                     <div class="actions-group">
                         <button id="hug-btn" class="card-action-btn" type="button">
-                            <span>give me kiss and love</span>
+                            <span>give me kiss &amp; hug</span>
                             <span>💋🤍</span>
                         </button>
                         <button id="close-btn" class="close-btn" type="button">合上贺卡</button>
@@ -413,7 +412,7 @@
         <div id="open-hint">点击翻开 ✨</div>
     </div>
 
-    <div id="hug-toast">Chelsea，kiss &amp; love you 💋🤍</div>
+    <div id="hug-toast">我永远爱你宝贝</div>
 
     <script>
         const card = document.getElementById('christmas-card');
@@ -425,25 +424,42 @@
         const musicToggle = document.getElementById('music-toggle');
         const musicIcon = document.getElementById('music-icon');
         const musicText = document.getElementById('music-text');
-        const replayInkBtn = document.getElementById('replay-ink');
         const inkCanvas = document.getElementById('ink-canvas');
         const inkCtx = inkCanvas.getContext('2d');
 
         let isOpen = false;
         let toastTimer = null;
-        let inkReady = false;
-        let inkProgress = 0;
-        let inkRaf = null;
         let cleanedCanvas = null;
 
         function showToast(message) {
             hugToast.textContent = message;
             hugToast.classList.add('show');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3000);
+            toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3200);
         }
 
-        // 将 image.jpg 抠出深色笔迹像素，去掉冷灰底色，实现与纸张融合
+        function drawCleanedInk() {
+            const rect = inkCanvas.parentElement.getBoundingClientRect();
+            const cw = Math.max(1, Math.floor(rect.width));
+            const ch = Math.max(1, Math.floor(rect.height));
+            if (inkCanvas.width !== cw || inkCanvas.height !== ch) {
+                inkCanvas.width = cw;
+                inkCanvas.height = ch;
+            }
+            inkCtx.clearRect(0, 0, cw, ch);
+            if (!cleanedCanvas) return;
+
+            const iw = cleanedCanvas.width;
+            const ih = cleanedCanvas.height;
+            const scale = Math.min(cw / iw, ch / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            const dx = (cw - dw) / 2;
+            const dy = (ch - dh) / 2;
+
+            inkCtx.drawImage(cleanedCanvas, dx, dy, dw, dh);
+        }
+
         function buildCleanedInk() {
             const img = new Image();
             img.crossOrigin = 'anonymous';
@@ -460,101 +476,31 @@
                     const data = octx.getImageData(0, 0, w, h);
                     const px = data.data;
                     for (let i = 0; i < px.length; i += 4) {
-                        const lum = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114);
-                        // 亮色背景变透明，深色笔迹保留并压成暖深墨色
-                        if (lum > 188) {
+                        const lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+                        // 放宽背景阈值并提浓签名/笔迹，彻底去掉浅底合并边
+                        if (lum > 206) {
                             px[i + 3] = 0;
                         } else {
-                            const alpha = Math.min(255, Math.max(0, Math.round((188 - lum) * 3.1)));
-                            px[i] = 52;
-                            px[i + 1] = 48;
-                            px[i + 2] = 46;
+                            const strength = Math.min(1, (206 - lum) / 72);
+                            const alpha = Math.min(255, Math.round(Math.pow(strength, 0.72) * 255));
+                            px[i] = 43;
+                            px[i + 1] = 40;
+                            px[i + 2] = 38;
                             px[i + 3] = alpha;
                         }
                     }
                     octx.putImageData(data, 0, 0);
                     cleanedCanvas = off;
                 } catch (_) {
-                    // 若本地 file:// 触发跨域限制则回退原图
                     cleanedCanvas = img;
                 }
-                inkReady = true;
-                renderInkFrame(isOpen ? 1 : 0);
+                drawCleanedInk();
             };
             img.src = 'image.jpg';
         }
 
-        function renderInkFrame(progress) {
-            const rect = inkCanvas.parentElement.getBoundingClientRect();
-            const cw = Math.max(1, Math.floor(rect.width));
-            const ch = Math.max(1, Math.floor(rect.height));
-            if (inkCanvas.width !== cw || inkCanvas.height !== ch) {
-                inkCanvas.width = cw;
-                inkCanvas.height = ch;
-            }
-            inkCtx.clearRect(0, 0, cw, ch);
-            if (!inkReady || !cleanedCanvas) return;
-
-            const iw = cleanedCanvas.width;
-            const ih = cleanedCanvas.height;
-            const scale = Math.min(cw / iw, ch / ih);
-            const dw = iw * scale;
-            const dh = ih * scale;
-            const dx = (cw - dw) / 2;
-            const dy = (ch - dh) / 2;
-
-            // 先画整张笔迹的极淡底稿，再按笔锋进度扫出实心墨迹
-            inkCtx.save();
-            inkCtx.globalAlpha = 0.08;
-            inkCtx.drawImage(cleanedCanvas, dx, dy, dw, dh);
-            inkCtx.restore();
-
-            const revealH = dh * Math.min(1, Math.max(0, progress));
-            const feather = Math.max(18, dh * 0.08);
-            inkCtx.save();
-            inkCtx.beginPath();
-            inkCtx.rect(dx, dy, dw, revealH);
-            inkCtx.clip();
-            inkCtx.drawImage(cleanedCanvas, dx, dy, dw, dh);
-
-            // 笔锋边缘柔和过渡
-            const grad = inkCtx.createLinearGradient(0, dy + revealH - feather, 0, dy + revealH);
-            grad.addColorStop(0, 'rgba(227,226,221,0)');
-            grad.addColorStop(1, 'rgba(227,226,221,0.75)');
-            inkCtx.fillStyle = grad;
-            inkCtx.fillRect(dx, dy + revealH - feather, dw, feather);
-            inkCtx.restore();
-        }
-
-        function playWritingAnimation(duration = 2800) {
-            if (inkRaf) cancelAnimationFrame(inkRaf);
-            const start = performance.now();
-            inkProgress = 0;
-            function step(now) {
-                const t = Math.min(1, (now - start) / duration);
-                // 缓动模拟落笔节奏
-                inkProgress = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-                renderInkFrame(inkProgress);
-                if (t < 1) {
-                    inkRaf = requestAnimationFrame(step);
-                }
-            }
-            inkRaf = requestAnimationFrame(step);
-        }
-
         buildCleanedInk();
-        window.addEventListener('resize', () => renderInkFrame(isOpen ? Math.max(inkProgress, 0.2) : 0));
-
-        replayInkBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!isOpen) {
-                isOpen = true;
-                card.classList.add('is-open');
-                openHint.style.opacity = '0';
-                openHint.style.pointerEvents = 'none';
-            }
-            playWritingAnimation(2800);
-        });
+        window.addEventListener('resize', drawCleanedInk);
 
         function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
         function playMp3Only() {
@@ -590,7 +536,6 @@
                 openHint.style.pointerEvents = 'none';
                 if (bgmAudio.paused) playMp3Only();
                 spawnConfettiBurst();
-                setTimeout(() => playWritingAnimation(3000), 450);
             }
         });
 
@@ -625,7 +570,7 @@
                     setTimeout(() => el.remove(), 2900);
                 }, i * 70);
             }
-            showToast('Chelsea，kiss & love you 💋🤍');
+            showToast('我永远爱你宝贝');
         });
 
         const canvas = document.getElementById('fx-canvas');
