@@ -40,9 +40,9 @@
 
         .hud {
             position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 55;
+            top: 14px;
+            right: 14px;
+            z-index: 50;
             display: flex;
             flex-wrap: wrap;
             justify-content: flex-end;
@@ -51,15 +51,15 @@
             max-width: 95vw;
         }
 
-        .glass-btn {
+        .glass-btn, .vol-box {
             background: rgba(255, 255, 255, 0.14);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.24);
             color: #f8f4ef;
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 999px;
-            font-size: 12.5px;
+            font-size: 12px;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -68,22 +68,10 @@
             font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
         }
 
-        .vol-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            color: #f8f4ef;
-            font-size: 11.5px;
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-        }
-        #vol-slider {
+        .vol-box { cursor: default; }
+        .vol-box input[type="range"] {
             width: 68px;
-            accent-color: #f5d061;
+            accent-color: #f49ac1;
             cursor: pointer;
         }
 
@@ -117,6 +105,7 @@
                 --card-w: 44vw;
                 --card-h: min(68vh, 430px);
             }
+            .vol-box input[type="range"] { width: 50px; }
         }
 
         .card-wrapper.is-open {
@@ -194,21 +183,20 @@
 
         .crease-line-left {
             position: absolute;
-            top: 0; right: 0; width: 28px; height: 100%;
-            background: linear-gradient(270deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%);
+            top: 0; right: 0; width: 32px; height: 100%;
+            background: linear-gradient(270deg, rgba(38, 34, 30, 0.24) 0%, rgba(38, 34, 30, 0.08) 55%, transparent 100%);
             pointer-events: none;
             z-index: 10;
         }
 
         .crease-line-right {
             position: absolute;
-            top: 0; left: 0; width: 28px; height: 100%;
-            background: linear-gradient(90deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%);
+            top: 0; left: 0; width: 32px; height: 100%;
+            background: linear-gradient(90deg, rgba(38, 34, 30, 0.24) 0%, rgba(38, 34, 30, 0.08) 55%, transparent 100%);
             pointer-events: none;
             z-index: 10;
         }
 
-        /* 退回自然的 multiply 融合 + 柔和边缘羽化，不硬抠、不露方框边 */
         .handwriting-frame {
             position: relative;
             width: 100%;
@@ -217,26 +205,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: var(--paper-base);
         }
 
-        .handwriting-img {
+        #ink-canvas {
             width: 100%;
             height: 100%;
-            object-fit: contain;
-            object-position: center center;
             display: block;
             pointer-events: none;
-            mix-blend-mode: multiply;
-            filter: contrast(1.14) brightness(1.04) saturate(0.88);
-            -webkit-mask-image:
-                linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
-                linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
-            -webkit-mask-composite: source-in;
-            mask-image:
-                linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
-                linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
-            mask-composite: intersect;
+            -webkit-mask-image: radial-gradient(ellipse 95% 95% at 50% 50%, #000 80%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
+            mask-image: radial-gradient(ellipse 95% 95% at 50% 50%, #000 80%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
         }
 
         .tape-label {
@@ -289,28 +266,4 @@
 
         .card-action-btn {
             background: rgba(168, 44, 50, 0.08);
-            border: 1px solid rgba(150, 48, 52, 0.26);
-            color: #7d292d;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-family: Georgia, 'PingFang SC', sans-serif;
-        }
-
-        .close-btn {
-            background: transparent;
-            border: 0;
-            color: #7a6f68;
-            font-size: 11px;
-            text-decoration: underline;
-            text-underline-offset: 4px;
-            cursor: pointer;
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-        }
-
-        #open-hint {
+            border: 1px solid rgba(150, 48, 52,
