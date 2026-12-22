@@ -106,23 +106,26 @@
             cursor: default;
         }
 
-        .card-right-base,
+        .card-right-base {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 0 6px 6px 0;
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+            z-index: 1;
+        }
+
         .card-front-flap {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            transform-style: preserve-3d;
-        }
-
-        .card-right-base {
-            border-radius: 0 6px 6px 0;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
-        }
-
-        .card-front-flap {
             transform-origin: left center;
+            transform-style: preserve-3d;
             transition: transform 1.2s cubic-bezier(0.22, 0.85, 0.32, 1.04);
             z-index: 20;
         }
@@ -133,7 +136,10 @@
 
         .card-face {
             position: absolute;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
             overflow: hidden;
@@ -155,7 +161,12 @@
             z-index: 2;
         }
 
-        .cover-svg { width: 100%; height: 100%; display: block; }
+        .cover-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
 
         .inside-left {
             transform: rotateY(180deg);
@@ -215,20 +226,3 @@
             width: auto;
             height: auto;
             object-fit: contain;
-            display: block;
-            pointer-events: none;
-        }
-
-        #ink-layer img.fallback-multiply {
-            width: 100%;
-            height: 100%;
-            mix-blend-mode: multiply;
-            filter: contrast(1.45) brightness(1.08);
-        }
-
-        .tape-label {
-            background: #e9e4d1;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: 700;
-            letter-spacing: 0.14em;
