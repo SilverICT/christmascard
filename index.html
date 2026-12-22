@@ -38,14 +38,51 @@
             z-index: 40;
         }
 
+        /* 整屏积雪擦除层（仅在 frost 档启用） */
+        #frost-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 55;
+            display: none;
+            touch-action: none;
+            cursor: grab;
+        }
+        #frost-canvas.active {
+            display: block;
+        }
+
+        #frost-tip {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 56;
+            background: rgba(34, 30, 28, 0.72);
+            color: #f7f3ec;
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            pointer-events: none;
+            display: none;
+            backdrop-filter: blur(6px);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        #frost-tip.active {
+            display: block;
+        }
+
         .hud {
             position: fixed;
             top: 16px;
             right: 16px;
-            z-index: 50;
+            z-index: 60;
             display: flex;
             flex-wrap: wrap;
             justify-content: flex-end;
+            align-items: center;
             gap: 8px;
             max-width: 94vw;
         }
@@ -65,6 +102,27 @@
             cursor: pointer;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
             font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .volume-pill {
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #f8f4ef;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .volume-pill input[type="range"] {
+            width: 68px;
+            accent-color: #f4d35e;
+            cursor: pointer;
         }
 
         .scene {
@@ -192,7 +250,7 @@
             position: relative;
             width: 100%;
             height: 100%;
-            padding: 6% 5% 6% 6%;
+            padding: 5% 4% 5% 5%;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -203,6 +261,13 @@
             height: 100%;
             display: block;
             pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.1s ease;
+            -webkit-mask-image: radial-gradient(ellipse 95% 95% at 50% 50%, #000 84%, transparent 100%);
+            mask-image: radial-gradient(ellipse 95% 95% at 50% 50%, #000 84%, transparent 100%);
+        }
+        #ink-canvas.ready {
+            opacity: 1;
         }
 
         .tape-label {
@@ -291,7 +356,7 @@
         .floating-heart {
             position: fixed;
             pointer-events: none;
-            z-index: 60;
+            z-index: 70;
             animation: floatUpHeart 2.8s ease-out forwards;
             filter: drop-shadow(0 2px 6px rgba(220, 38, 38, 0.35));
         }
@@ -317,7 +382,7 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.35s ease, transform 0.35s ease;
-            z-index: 70;
+            z-index: 75;
             white-space: nowrap;
         }
         #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -327,16 +392,22 @@
 
     <audio id="bgm-audio" src="aespajgb.mp3" preload="auto" loop playsinline></audio>
     <canvas id="fx-canvas"></canvas>
+    <canvas id="frost-canvas"></canvas>
+    <div id="frost-tip">积雪铺满屏幕啦，擦一擦找到贺卡 ❄️</div>
 
     <div class="hud">
         <button id="snow-toggle" class="glass-btn" type="button">
             <span>❄️</span>
-            <span id="snow-text">雪花：柔</span>
+            <span id="snow-text">来点雪花吧😉</span>
         </button>
         <button id="music-toggle" class="glass-btn" type="button">
             <span id="music-icon">🎵</span>
             <span id="music-text">aespajgb.mp3</span>
         </button>
+        <label class="volume-pill" title="调节音量">
+            <span>🔊</span>
+            <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.75">
+        </label>
     </div>
 
     <div class="scene">
@@ -424,12 +495,15 @@
         const musicToggle = document.getElementById('music-toggle');
         const musicIcon = document.getElementById('music-icon');
         const musicText = document.getElementById('music-text');
+        const volumeSlider = document.getElementById('volume-slider');
         const inkCanvas = document.getElementById('ink-canvas');
         const inkCtx = inkCanvas.getContext('2d');
 
         let isOpen = false;
         let toastTimer = null;
         let cleanedCanvas = null;
+        let fadeRaf = null;
+        let targetVolume = parseFloat(volumeSlider.value) || 0.75;
 
         function showToast(message) {
             hugToast.textContent = message;
@@ -438,6 +512,7 @@
             toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3200);
         }
 
+        // 左页手写融合：保留像素抠字，叠加柔和纸底衬降低割裂感
         function drawCleanedInk() {
             const rect = inkCanvas.parentElement.getBoundingClientRect();
             const cw = Math.max(1, Math.floor(rect.width));
@@ -457,7 +532,12 @@
             const dx = (cw - dw) / 2;
             const dy = (ch - dh) / 2;
 
+            inkCtx.save();
+            inkCtx.fillStyle = 'rgba(227, 226, 221, 0.35)';
+            inkCtx.fillRect(dx, dy, dw, dh);
             inkCtx.drawImage(cleanedCanvas, dx, dy, dw, dh);
+            inkCtx.restore();
+            inkCanvas.classList.add('ready');
         }
 
         function buildCleanedInk() {
@@ -477,15 +557,14 @@
                     const px = data.data;
                     for (let i = 0; i < px.length; i += 4) {
                         const lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
-                        // 放宽背景阈值并提浓签名/笔迹，彻底去掉浅底合并边
-                        if (lum > 206) {
+                        if (lum > 208) {
                             px[i + 3] = 0;
                         } else {
-                            const strength = Math.min(1, (206 - lum) / 72);
-                            const alpha = Math.min(255, Math.round(Math.pow(strength, 0.72) * 255));
-                            px[i] = 43;
-                            px[i + 1] = 40;
-                            px[i + 2] = 38;
+                            const strength = Math.min(1, (208 - lum) / 76);
+                            const alpha = Math.min(255, Math.round(Math.pow(strength, 0.68) * 255));
+                            px[i] = 44;
+                            px[i + 1] = 41;
+                            px[i + 2] = 39;
                             px[i + 3] = alpha;
                         }
                     }
@@ -502,10 +581,45 @@
         buildCleanedInk();
         window.addEventListener('resize', drawCleanedInk);
 
-        function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
-        function playMp3Only() {
-            return bgmAudio.play().then(() => { syncAudioUI(); return true; }).catch(() => { syncAudioUI(); return false; });
+        // 音乐播放 + 音量平滑渐入
+        function fadeInAudio(durationMs = 2400) {
+            if (fadeRaf) cancelAnimationFrame(fadeRaf);
+            const startVol = Math.min(targetVolume, 0.06);
+            bgmAudio.volume = startVol;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const t = Math.min(1, (now - startTime) / durationMs);
+                const eased = t * t * (3 - 2 * t);
+                bgmAudio.volume = startVol + (targetVolume - startVol) * eased;
+                if (t < 1 && !bgmAudio.paused) {
+                    fadeRaf = requestAnimationFrame(tick);
+                }
+            }
+            fadeRaf = requestAnimationFrame(tick);
         }
+
+        function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
+
+        function playMp3Only() {
+            bgmAudio.volume = Math.min(targetVolume, 0.06);
+            return bgmAudio.play()
+                .then(() => {
+                    syncAudioUI();
+                    fadeInAudio(2400);
+                    return true;
+                })
+                .catch(() => {
+                    syncAudioUI();
+                    return false;
+                });
+        }
+
+        volumeSlider.addEventListener('input', () => {
+            targetVolume = parseFloat(volumeSlider.value);
+            if (fadeRaf) cancelAnimationFrame(fadeRaf);
+            bgmAudio.volume = targetVolume;
+        });
 
         bgmAudio.addEventListener('play', syncAudioUI);
         bgmAudio.addEventListener('pause', syncAudioUI);
@@ -523,6 +637,7 @@
             if (bgmAudio.paused) {
                 playMp3Only().then((ok) => { if (!ok) showToast('请点击页面或检查 aespajgb.mp3'); });
             } else {
+                if (fadeRaf) cancelAnimationFrame(fadeRaf);
                 bgmAudio.pause();
             }
         });
@@ -559,101 +674,4 @@
                 setTimeout(() => {
                     const el = document.createElement('div');
                     el.className = 'floating-heart';
-                    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-                    el.style.left = `${centerX + (Math.random() - 0.5) * 76}px`;
-                    el.style.top = `${centerY}px`;
-                    el.style.fontSize = `${17 + Math.random() * 14}px`;
-                    el.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 75}px`);
-                    el.style.setProperty('--drift-x2', `${(Math.random() - 0.5) * 150}px`);
-                    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 45}deg`);
-                    document.body.appendChild(el);
-                    setTimeout(() => el.remove(), 2900);
-                }, i * 70);
-            }
-            showToast('我永远爱你宝贝');
-        });
-
-        const canvas = document.getElementById('fx-canvas');
-        const ctx = canvas.getContext('2d');
-        let cw, ch;
-
-        function resizeCanvas() {
-            cw = canvas.width = window.innerWidth;
-            ch = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        let snowMode = 1;
-        const snowflakes = [];
-        const confetti = [];
-
-        function createSnowflakes(count) {
-            snowflakes.length = 0;
-            for (let i = 0; i < count; i++) {
-                snowflakes.push({
-                    x: Math.random() * cw, y: Math.random() * ch,
-                    r: Math.random() * 2.8 + 1.0,
-                    speedY: Math.random() * 0.9 + 0.35,
-                    speedX: (Math.random() - 0.5) * 0.5,
-                    opacity: Math.random() * 0.65 + 0.25,
-                    wobble: Math.random() * Math.PI * 2
-                });
-            }
-        }
-        createSnowflakes(55);
-
-        function spawnConfettiBurst() {
-            const colors = ['#f5d061', '#c81d25', '#ffffff', '#f49ac1', '#78bc42'];
-            const ox = cw / 2, oy = ch / 2;
-            for (let i = 0; i < 65; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 6 + 2;
-                confetti.push({
-                    x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2.5,
-                    size: Math.random() * 5 + 3, color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 1, decay: Math.random() * 0.012 + 0.008, rot: Math.random() * Math.PI
-                });
-            }
-        }
-
-        function animateFX() {
-            ctx.clearRect(0, 0, cw, ch);
-            if (snowMode > 0) {
-                for (let f of snowflakes) {
-                    f.wobble += 0.015;
-                    f.y += f.speedY * (snowMode === 2 ? 1.5 : 1);
-                    f.x += Math.sin(f.wobble) * 0.45 + f.speedX;
-                    if (f.y > ch + 10) { f.y = -10; f.x = Math.random() * cw; }
-                    if (f.x > cw + 10) f.x = -10;
-                    if (f.x < -10) f.x = cw + 10;
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 250, 245, ${f.opacity})`;
-                    ctx.fill();
-                }
-            }
-            for (let i = confetti.length - 1; i >= 0; i--) {
-                const c = confetti[i];
-                c.x += c.vx; c.y += c.vy; c.vy += 0.12; c.rot += 0.1; c.life -= c.decay;
-                if (c.life <= 0) { confetti.splice(i, 1); continue; }
-                ctx.save();
-                ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = c.life;
-                ctx.fillStyle = c.color; ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
-                ctx.restore();
-            }
-            requestAnimationFrame(animateFX);
-        }
-        animateFX();
-
-        const snowToggle = document.getElementById('snow-toggle');
-        const snowText = document.getElementById('snow-text');
-        snowToggle.addEventListener('click', () => {
-            snowMode = (snowMode + 1) % 3;
-            if (snowMode === 0) snowText.textContent = '雪花：关';
-            else if (snowMode === 1) { createSnowflakes(55); snowText.textContent = '雪花：柔'; }
-            else { createSnowflakes(130); snowText.textContent = '雪花：盛'; }
-        });
-    </script>
-</body>
-</html>
+                    el.textContent = emojis[Math.floor(Math.random() *
