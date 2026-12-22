@@ -236,4 +236,221 @@
             position: absolute;
             display: inline-flex;
             align-items: center;
-            justify-content:
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 1px;
+        }
+
+        .greeting-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 14px;
+        }
+
+        .editorial-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            font-size: clamp(14px, 1.8vw, 20px);
+            color: var(--ink-main);
+        }
+
+        .mini-tree-svg {
+            width: min(72%, 132px);
+            height: auto;
+            display: block;
+        }
+
+        /* 纯 opacity 亮灯，避开 SVG drop-shadow 在 3D 翻卡层里的渲染崩溃 */
+        @keyframes treeStarGlow {
+            0%, 100% { opacity: 0.72; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes bulbBlinkA {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes bulbBlinkB {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .tree-star-light {
+            animation: treeStarGlow 2.2s ease-in-out infinite;
+        }
+
+        .tree-bulb-a {
+            animation: bulbBlinkA 1.6s ease-in-out infinite;
+        }
+
+        .tree-bulb-b {
+            animation: bulbBlinkB 1.6s ease-in-out infinite;
+        }
+
+        .actions-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .card-action-btn {
+            background: rgba(168, 44, 50, 0.08);
+            border: 1px solid rgba(150, 48, 52, 0.26);
+            color: #7d292d;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: Georgia, 'PingFang SC', sans-serif;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 0;
+            color: #7a6f68;
+            font-size: 11px;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            cursor: pointer;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+
+        #open-hint {
+            margin-top: 22px;
+            color: #f5efe6;
+            font-size: 16px;
+            letter-spacing: 0.16em;
+            transition: opacity 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: floatUpHeart 2.8s ease-out forwards;
+            filter: drop-shadow(0 2px 6px rgba(220, 38, 38, 0.35));
+        }
+
+        @keyframes floatUpHeart {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.65) rotate(0deg); }
+            30% { opacity: 1; transform: translate(calc(-50% + var(--drift-x, 10px)), -80px) scale(1.15) rotate(var(--rot, 12deg)); }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--drift-x2, -20px)), -280px) scale(0.85) rotate(calc(var(--rot, 12deg) * -1)); }
+        }
+
+        #hug-toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            background: rgba(246, 243, 236, 0.95);
+            color: #6b2427;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            z-index: 70;
+            white-space: nowrap;
+        }
+        #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        #kiss-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 13, 12, 0.62);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #kiss-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .kiss-card {
+            background: #f4f1ea;
+            border: 2px solid #c81d25;
+            border-radius: 14px;
+            padding: 18px 22px 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transform: scale(0.86) translateY(12px);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 90vw;
+        }
+
+        #kiss-popup.show .kiss-card {
+            transform: scale(1) translateY(0);
+        }
+
+        #pixel-kiss-canvas {
+            width: min(76vw, 310px);
+            height: auto;
+            aspect-ratio: 88 / 36;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            border-radius: 8px;
+            background: #ebe7de;
+        }
+
+        .kiss-caption {
+            font-size: 14px;
+            color: #6b2427;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .kiss-sub {
+            font-size: 11px;
+            color: #8a7f78;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm-audio" src="aespajgb.mp3" preload="auto" loop playsinline></audio>
+    <canvas id="fx-canvas"></canvas>
+
+    <div class="hud">
+        <button id="snow-toggle" class="glass-btn" type="button" aria-label="雪花">
+            <span id="snow-icon">❄️</span>
+        </button>
+        <button id="music-toggle" class="glass-btn" type="button" aria-label="音乐">
+            <span id="music-icon">🎵</span>
+        </button>
+    </div>
+
+    <div class="scene">
+        <div id="christmas-card" class="card-wrapper">
+            <div class="card-right-base">
+                <div class="card-face paper-texture inside-right">
+                    <div class="crease-line-right"></div>
+                    <div class="greeting-group">
+                        <div class="editorial-title">Merry Christmas</div>
+                        <svg class="mini-tree-svg" viewBox="0 0 120 136" aria-hidden="true">
+                            <polygon class="tree-star-light" points="60,6 65,18 78,19 68,27 71,39 60,32 49,39 52,27 42,1
