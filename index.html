@@ -340,6 +340,67 @@
             white-space: nowrap;
         }
         #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* 像素小人 Kiss Pop-up 弹窗 */
+        #kiss-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 13, 12, 0.58);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #kiss-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .kiss-card {
+            background: #f4f1ea;
+            border: 2px solid #c81d25;
+            border-radius: 14px;
+            padding: 18px 22px 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transform: scale(0.86) translateY(12px);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 88vw;
+        }
+
+        #kiss-popup.show .kiss-card {
+            transform: scale(1) translateY(0);
+        }
+
+        #pixel-kiss-canvas {
+            width: 240px;
+            height: 120px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            border-radius: 8px;
+            background: #ebe7de;
+        }
+
+        .kiss-caption {
+            font-size: 14px;
+            color: #6b2427;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .kiss-sub {
+            font-size: 11px;
+            color: #8a7f78;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
     </style>
 </head>
 <body>
@@ -431,6 +492,14 @@
         <div id="open-hint">点击翻开 ✨</div>
     </div>
 
+    <div id="kiss-popup" role="dialog" aria-modal="true" aria-label="像素小人亲亲动画">
+        <div class="kiss-card">
+            <canvas id="pixel-kiss-canvas" width="60" height="30"></canvas>
+            <div class="kiss-caption">我永远爱你宝贝 💋🤍</div>
+            <div class="kiss-sub">点任意处关闭</div>
+        </div>
+    </div>
+
     <div id="hug-toast">我永远爱你宝贝</div>
 
     <script>
@@ -439,6 +508,9 @@
         const closeBtn = document.getElementById('close-btn');
         const hugBtn = document.getElementById('hug-btn');
         const hugToast = document.getElementById('hug-toast');
+        const kissPopup = document.getElementById('kiss-popup');
+        const pixelCanvas = document.getElementById('pixel-kiss-canvas');
+        const pctx = pixelCanvas.getContext('2d');
         const bgmAudio = document.getElementById('bgm-audio');
         const musicToggle = document.getElementById('music-toggle');
         const musicIcon = document.getElementById('music-icon');
@@ -447,12 +519,16 @@
 
         let isOpen = false;
         let toastTimer = null;
+        let kissClicks = 0;
+        const REQUIRED_KISSES = 4;
+        let popupTimer = null;
+        let pixelRaf = null;
 
         function showToast(message) {
             hugToast.textContent = message;
             hugToast.classList.add('show');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3200);
+            toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3000);
         }
 
         function mountFallbackImage() {
@@ -464,7 +540,6 @@
             inkLayer.appendChild(fallback);
         }
 
-        // 清理原图左下角竖向折痕线，同时保留手写正文与署名
         function stripVerticalCreaseLines(alphaMask, w, h) {
             const scanMinX = Math.floor(w * 0.08);
             const scanMaxX = Math.floor(w * 0.35);
@@ -479,8 +554,7 @@
                     if (len < minRunH) return;
                     let thinCols = 0;
                     for (let y = start; y < start + len; y += 3) {
-                        let left = x;
-                        let right = x;
+                        let left = x, right = x;
                         while (left > 0 && alphaMask[y * w + (left - 1)] > 55) left--;
                         while (right < w - 1 && alphaMask[y * w + (right + 1)] > 55) right++;
                         if (right - left + 1 <= maxColWidth) thinCols++;
@@ -488,14 +562,11 @@
                     const sampled = Math.max(1, Math.ceil(len / 3));
                     if (thinCols / sampled > 0.72) {
                         for (let y = start; y < start + len; y++) {
-                            let left = x;
-                            let right = x;
+                            let left = x, right = x;
                             while (left > 0 && alphaMask[y * w + (left - 1)] > 55) left--;
                             while (right < w - 1 && alphaMask[y * w + (right + 1)] > 55) right++;
                             if (right - left + 1 <= maxColWidth + 1) {
-                                for (let cx = left; cx <= right; cx++) {
-                                    alphaMask[y * w + cx] = 0;
-                                }
+                                for (let cx = left; cx <= right; cx++) alphaMask[y * w + cx] = 0;
                             }
                         }
                     }
@@ -507,8 +578,7 @@
                         runLen++;
                     } else {
                         if (runStart !== -1) flushRun(runStart, runLen);
-                        runStart = -1;
-                        runLen = 0;
+                        runStart = -1; runLen = 0;
                     }
                 }
                 if (runStart !== -1) flushRun(runStart, runLen);
@@ -519,63 +589,48 @@
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
-                const w = img.naturalWidth;
-                const h = img.naturalHeight;
+                const w = img.naturalWidth, h = img.naturalHeight;
                 if (!w || !h) return mountFallbackImage();
 
                 const srcCanvas = document.createElement('canvas');
-                srcCanvas.width = w;
-                srcCanvas.height = h;
+                srcCanvas.width = w; srcCanvas.height = h;
                 const sctx = srcCanvas.getContext('2d');
                 sctx.drawImage(img, 0, 0);
 
                 const bgCanvas = document.createElement('canvas');
                 const bw = Math.max(24, Math.round(w / 14));
                 const bh = Math.max(24, Math.round(h / 14));
-                bgCanvas.width = bw;
-                bgCanvas.height = bh;
+                bgCanvas.width = bw; bgCanvas.height = bh;
                 const bctx = bgCanvas.getContext('2d');
                 bctx.filter = 'blur(4px)';
                 bctx.drawImage(img, 0, 0, bw, bh);
 
                 const bgFull = document.createElement('canvas');
-                bgFull.width = w;
-                bgFull.height = h;
-                const bfctx = bgFull.getContext('2d');
-                bfctx.drawImage(bgCanvas, 0, 0, w, h);
+                bgFull.width = w; bgFull.height = h;
+                bgFull.getContext('2d').drawImage(bgCanvas, 0, 0, w, h);
 
                 try {
                     const srcData = sctx.getImageData(0, 0, w, h).data;
-                    const bgData = bfctx.getImageData(0, 0, w, h).data;
+                    const bgData = bgFull.getContext('2d').getImageData(0, 0, w, h).data;
                     const alphaMask = new Uint8Array(w * h);
 
                     for (let i = 0, p = 0; i < srcData.length; i += 4, p++) {
                         const sLum = srcData[i] * 0.299 + srcData[i + 1] * 0.587 + srcData[i + 2] * 0.114;
                         const bLum = bgData[i] * 0.299 + bgData[i + 1] * 0.587 + bgData[i + 2] * 0.114;
                         const diff = bLum - sLum;
-                        if (diff <= 14 || sLum > 228) {
-                            alphaMask[p] = 0;
-                        } else {
-                            alphaMask[p] = Math.min(255, Math.round(Math.pow((diff - 14) / 58, 0.72) * 255));
-                        }
+                        alphaMask[p] = (diff <= 14 || sLum > 228) ? 0 : Math.min(255, Math.round(Math.pow((diff - 14) / 58, 0.72) * 255));
                     }
 
                     stripVerticalCreaseLines(alphaMask, w, h);
 
                     const outCanvas = document.createElement('canvas');
-                    outCanvas.width = w;
-                    outCanvas.height = h;
+                    outCanvas.width = w; outCanvas.height = h;
                     const octx = outCanvas.getContext('2d');
                     const outImg = octx.createImageData(w, h);
                     const out = outImg.data;
-
                     for (let i = 0, p = 0; i < out.length; i += 4, p++) {
-                        out[i] = 44;
-                        out[i + 1] = 40;
-                        out[i + 2] = 38;
-                        out[i + 3] = alphaMask[p];
+                        out[i] = 44; out[i + 1] = 40; out[i + 2] = 38; out[i + 3] = alphaMask[p];
                     }
-
                     octx.putImageData(outImg, 0, 0);
                     inkLayer.innerHTML = '';
                     inkLayer.appendChild(outCanvas);
@@ -586,6 +641,100 @@
             img.onerror = mountFallbackImage;
             img.src = 'image.jpg';
         })();
+
+        // 绘制像素小人亲亲动画（左：浅金短发，右：棕长发，附小白狗彩蛋）
+        function drawPixelHeart(x, y, color) {
+            const pts = [
+                [1,0],[2,0],[4,0],[5,0],
+                [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],
+                [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],
+                [1,3],[2,3],[3,3],[4,3],[5,3],
+                [2,4],[3,4],[4,4],
+                [3,5]
+            ];
+            pctx.fillStyle = color;
+            for (const [dx, dy] of pts) pctx.fillRect(x + dx, y + dy, 1, 1);
+        }
+
+        function drawPixelCharacter(ox, oy, hairColor, longHair, kissing) {
+            pctx.fillStyle = '#f2d3be';
+            pctx.fillRect(ox + 2, oy + 4, 8, 8);
+            pctx.fillStyle = hairColor;
+            pctx.fillRect(ox + 1, oy + 1, 10, 4);
+            pctx.fillRect(ox + 1, oy + 4, 2, 4);
+            pctx.fillRect(ox + 9, oy + 4, 2, 4);
+            if (longHair) {
+                pctx.fillRect(ox, oy + 4, 2, 13);
+                pctx.fillRect(ox + 10, oy + 4, 2, 13);
+            }
+            pctx.fillStyle = '#2b2523';
+            pctx.fillRect(ox + 4, oy + 7, 1, 1);
+            pctx.fillRect(ox + 7, oy + 7, 1, 1);
+            pctx.fillStyle = kissing ? '#d63b4b' : '#9c5a57';
+            pctx.fillRect(ox + 5, oy + 10, 2, 1);
+            pctx.fillStyle = '#f5f2eb';
+            pctx.fillRect(ox + 2, oy + 12, 8, 6);
+            pctx.fillStyle = '#3b4252';
+            pctx.fillRect(ox + 3, oy + 18, 2, 4);
+            pctx.fillRect(ox + 7, oy + 18, 2, 4);
+        }
+
+        function startPixelKissAnimation() {
+            if (pixelRaf) cancelAnimationFrame(pixelRaf);
+            const start = performance.now();
+            function frame(now) {
+                const t = (now - start) / 1000;
+                pctx.clearRect(0, 0, 60, 30);
+
+                // 靠拢缓动
+                const progress = Math.min(1, t / 0.85);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const leftX = Math.round(6 + ease * 11);
+                const rightX = Math.round(42 - ease * 11);
+                const bob = Math.round(Math.sin(t * 7) * 1);
+                const kissing = progress > 0.82;
+
+                drawPixelCharacter(leftX, 6 + bob, '#efe1a8', false, kissing);
+                drawPixelCharacter(rightX, 6 - bob, '#6e4736', true, kissing);
+
+                // 角落小白狗彩蛋
+                pctx.fillStyle = '#ffffff';
+                pctx.fillRect(2, 23, 5, 4);
+                pctx.fillRect(5, 21, 3, 3);
+                pctx.fillStyle = '#222';
+                pctx.fillRect(6, 22, 1, 1);
+
+                // 中间跳动像素爱心
+                const heartY = Math.round(4 - (t % 1.2) * 3);
+                if (t > 0.35) {
+                    drawPixelHeart(27, Math.max(0, heartY), '#e02438');
+                }
+                if (kissing && Math.sin(t * 10) > 0) {
+                    drawPixelHeart(21, 2, '#f49ac1');
+                    drawPixelHeart(33, 2, '#ffffff');
+                }
+
+                pixelRaf = requestAnimationFrame(frame);
+            }
+            pixelRaf = requestAnimationFrame(frame);
+        }
+
+        function openKissPopup() {
+            kissPopup.classList.add('show');
+            startPixelKissAnimation();
+            if (popupTimer) clearTimeout(popupTimer);
+            popupTimer = setTimeout(() => closeKissPopup(), 4200);
+        }
+
+        function closeKissPopup() {
+            kissPopup.classList.remove('show');
+            if (pixelRaf) {
+                cancelAnimationFrame(pixelRaf);
+                pixelRaf = null;
+            }
+        }
+
+        kissPopup.addEventListener('click', closeKissPopup);
 
         function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
         function playMp3Only() {
@@ -636,11 +785,14 @@
 
         hugBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            kissClicks++;
             const rect = hugBtn.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top;
             const emojis = ['💋', '😘', '🤍', '❤️', '💕', '✨'];
-            for (let i = 0; i < 16; i++) {
+            const count = kissClicks >= REQUIRED_KISSES ? 22 : 10;
+
+            for (let i = 0; i < count; i++) {
                 setTimeout(() => {
                     const el = document.createElement('div');
                     el.className = 'floating-heart';
@@ -653,9 +805,16 @@
                     el.style.setProperty('--rot', `${(Math.random() - 0.5) * 45}deg`);
                     document.body.appendChild(el);
                     setTimeout(() => el.remove(), 2900);
-                }, i * 70);
+                }, i * 65);
             }
-            showToast('我永远爱你宝贝');
+
+            if (kissClicks < REQUIRED_KISSES) {
+                const left = REQUIRED_KISSES - kissClicks;
+                showToast(`再亲 ${left} 下就解锁告白 💋`);
+            } else {
+                showToast('我永远爱你宝贝');
+                openKissPopup();
+            }
         });
 
         const canvas = document.getElementById('fx-canvas');
