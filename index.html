@@ -464,7 +464,57 @@
             inkLayer.appendChild(fallback);
         }
 
-        // 自适应局部背景基线去底：消除下半截拍照阴影与灰块，同时保住署名
+        // 清理原图左下角竖向折痕线，同时保留手写正文与署名
+        function stripVerticalCreaseLines(alphaMask, w, h) {
+            const scanMinX = Math.floor(w * 0.08);
+            const scanMaxX = Math.floor(w * 0.35);
+            const minRunH = Math.floor(h * 0.16);
+            const maxColWidth = Math.max(2, Math.round(w * 0.012));
+
+            for (let x = scanMinX; x <= scanMaxX; x++) {
+                let runStart = -1;
+                let runLen = 0;
+
+                const flushRun = (start, len) => {
+                    if (len < minRunH) return;
+                    let thinCols = 0;
+                    for (let y = start; y < start + len; y += 3) {
+                        let left = x;
+                        let right = x;
+                        while (left > 0 && alphaMask[y * w + (left - 1)] > 55) left--;
+                        while (right < w - 1 && alphaMask[y * w + (right + 1)] > 55) right++;
+                        if (right - left + 1 <= maxColWidth) thinCols++;
+                    }
+                    const sampled = Math.max(1, Math.ceil(len / 3));
+                    if (thinCols / sampled > 0.72) {
+                        for (let y = start; y < start + len; y++) {
+                            let left = x;
+                            let right = x;
+                            while (left > 0 && alphaMask[y * w + (left - 1)] > 55) left--;
+                            while (right < w - 1 && alphaMask[y * w + (right + 1)] > 55) right++;
+                            if (right - left + 1 <= maxColWidth + 1) {
+                                for (let cx = left; cx <= right; cx++) {
+                                    alphaMask[y * w + cx] = 0;
+                                }
+                            }
+                        }
+                    }
+                };
+
+                for (let y = 0; y < h; y++) {
+                    if (alphaMask[y * w + x] > 65) {
+                        if (runStart === -1) runStart = y;
+                        runLen++;
+                    } else {
+                        if (runStart !== -1) flushRun(runStart, runLen);
+                        runStart = -1;
+                        runLen = 0;
+                    }
+                }
+                if (runStart !== -1) flushRun(runStart, runLen);
+            }
+        }
+
         (function loadCleanInk() {
             const img = new Image();
             img.crossOrigin = 'anonymous';
@@ -479,7 +529,6 @@
                 const sctx = srcCanvas.getContext('2d');
                 sctx.drawImage(img, 0, 0);
 
-                // 生成模糊后的局部背景图，用于抵消不均匀光照
                 const bgCanvas = document.createElement('canvas');
                 const bw = Math.max(24, Math.round(w / 14));
                 const bh = Math.max(24, Math.round(h / 14));
@@ -498,6 +547,20 @@
                 try {
                     const srcData = sctx.getImageData(0, 0, w, h).data;
                     const bgData = bfctx.getImageData(0, 0, w, h).data;
+                    const alphaMask = new Uint8Array(w * h);
+
+                    for (let i = 0, p = 0; i < srcData.length; i += 4, p++) {
+                        const sLum = srcData[i] * 0.299 + srcData[i + 1] * 0.587 + srcData[i + 2] * 0.114;
+                        const bLum = bgData[i] * 0.299 + bgData[i + 1] * 0.587 + bgData[i + 2] * 0.114;
+                        const diff = bLum - sLum;
+                        if (diff <= 14 || sLum > 228) {
+                            alphaMask[p] = 0;
+                        } else {
+                            alphaMask[p] = Math.min(255, Math.round(Math.pow((diff - 14) / 58, 0.72) * 255));
+                        }
+                    }
+
+                    stripVerticalCreaseLines(alphaMask, w, h);
 
                     const outCanvas = document.createElement('canvas');
                     outCanvas.width = w;
@@ -506,20 +569,11 @@
                     const outImg = octx.createImageData(w, h);
                     const out = outImg.data;
 
-                    for (let i = 0; i < srcData.length; i += 4) {
-                        const sLum = srcData[i] * 0.299 + srcData[i + 1] * 0.587 + srcData[i + 2] * 0.114;
-                        const bLum = bgData[i] * 0.299 + bgData[i + 1] * 0.587 + bgData[i + 2] * 0.114;
-                        // 笔画比局部纸面暗多少；超过阈值才算墨迹
-                        const diff = bLum - sLum;
-                        if (diff <= 14 || sLum > 228) {
-                            out[i + 3] = 0;
-                        } else {
-                            const alpha = Math.min(255, Math.round(Math.pow((diff - 14) / 58, 0.72) * 255));
-                            out[i] = 44;
-                            out[i + 1] = 40;
-                            out[i + 2] = 38;
-                            out[i + 3] = alpha;
-                        }
+                    for (let i = 0, p = 0; i < out.length; i += 4, p++) {
+                        out[i] = 44;
+                        out[i + 1] = 40;
+                        out[i + 2] = 38;
+                        out[i + 3] = alphaMask[p];
                     }
 
                     octx.putImageData(outImg, 0, 0);
