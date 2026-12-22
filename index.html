@@ -174,4 +174,648 @@
 
         .crease-line-left {
             position: absolute;
-            top: 0; right: 0
+            top: 0; right: 0; width: 32px; height: 100%;
+            background: linear-gradient(270deg, rgba(38, 34, 30, 0.24) 0%, rgba(38, 34, 30, 0.07) 55%, transparent 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .crease-line-right {
+            position: absolute;
+            top: 0; left: 0; width: 32px; height: 100%;
+            background: linear-gradient(90deg, rgba(38, 34, 30, 0.24) 0%, rgba(38, 34, 30, 0.07) 55%, transparent 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .handwriting-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 5% 4% 5% 5%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #ink-layer {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #ink-layer canvas,
+        #ink-layer img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+        }
+
+        #ink-layer img.fallback-multiply {
+            width: 100%;
+            height: 100%;
+            mix-blend-mode: multiply;
+            filter: contrast(1.45) brightness(1.08);
+        }
+
+        .tape-label {
+            background: #e9e4d1;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            line-height: 1;
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 1px;
+        }
+
+        .greeting-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 14px;
+        }
+
+        .editorial-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            font-size: clamp(14px, 1.8vw, 20px);
+            color: var(--ink-main);
+        }
+
+        .mini-tree-svg {
+            width: min(72%, 132px);
+            height: auto;
+            display: block;
+            overflow: visible;
+        }
+
+        .tree-star {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: starGlow 2.2s ease-in-out infinite;
+        }
+
+        .tree-bulb {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: bulbBlink 1.8s ease-in-out infinite;
+        }
+
+        .bulb-a { animation-delay: 0s; }
+        .bulb-b { animation-delay: 0.45s; }
+        .bulb-c { animation-delay: 0.9s; }
+        .bulb-d { animation-delay: 1.35s; }
+
+        @keyframes starGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 2px rgba(255, 224, 92, 0.45));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 8px rgba(255, 224, 92, 0.95));
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes bulbBlink {
+            0%, 100% {
+                opacity: 0.45;
+                filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+            }
+            50% {
+                opacity: 1;
+                filter: drop-shadow(0 0 6px currentColor);
+            }
+        }
+
+        .actions-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .card-action-btn {
+            background: rgba(168, 44, 50, 0.08);
+            border: 1px solid rgba(150, 48, 52, 0.26);
+            color: #7d292d;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: Georgia, 'PingFang SC', sans-serif;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 0;
+            color: #7a6f68;
+            font-size: 11px;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            cursor: pointer;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+
+        #open-hint {
+            margin-top: 22px;
+            color: #f5efe6;
+            font-size: 16px;
+            letter-spacing: 0.16em;
+            transition: opacity 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: floatUpHeart 2.8s ease-out forwards;
+            filter: drop-shadow(0 2px 6px rgba(220, 38, 38, 0.35));
+        }
+
+        @keyframes floatUpHeart {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.65) rotate(0deg); }
+            30% { opacity: 1; transform: translate(calc(-50% + var(--drift-x, 10px)), -80px) scale(1.15) rotate(var(--rot, 12deg)); }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--drift-x2, -20px)), -280px) scale(0.85) rotate(calc(var(--rot, 12deg) * -1)); }
+        }
+
+        #hug-toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            background: rgba(246, 243, 236, 0.95);
+            color: #6b2427;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            z-index: 70;
+            white-space: nowrap;
+        }
+        #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        #kiss-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 13, 12, 0.62);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #kiss-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .kiss-card {
+            background: #f4f1ea;
+            border: 2px solid #c81d25;
+            border-radius: 14px;
+            padding: 18px 22px 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transform: scale(0.86) translateY(12px);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 90vw;
+        }
+
+        #kiss-popup.show .kiss-card {
+            transform: scale(1) translateY(0);
+        }
+
+        #pixel-kiss-canvas {
+            width: min(76vw, 310px);
+            height: auto;
+            aspect-ratio: 88 / 36;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            border-radius: 8px;
+            background: #ebe7de;
+        }
+
+        .kiss-caption {
+            font-size: 14px;
+            color: #6b2427;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .kiss-sub {
+            font-size: 11px;
+            color: #8a7f78;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm-audio" src="aespajgb.mp3" preload="auto" loop playsinline></audio>
+    <canvas id="fx-canvas"></canvas>
+
+    <div class="hud">
+        <button id="snow-toggle" class="glass-btn" type="button">
+            <span>❄️</span>
+            <span id="snow-text">雪花：柔</span>
+        </button>
+        <button id="music-toggle" class="glass-btn" type="button">
+            <span id="music-icon">🎵</span>
+            <span id="music-text">aespajgb.mp3</span>
+        </button>
+    </div>
+
+    <div class="scene">
+        <div id="christmas-card" class="card-wrapper">
+            <div class="card-right-base">
+                <div class="card-face paper-texture inside-right">
+                    <div class="crease-line-right"></div>
+                    <div class="greeting-group">
+                        <div class="editorial-title">Merry Christmas</div>
+                        <svg class="mini-tree-svg" viewBox="0 0 120 136" aria-hidden="true">
+                            <polygon class="tree-star" points="60,6 65,18 78,19 68,27 71,39 60,32 49,39 52,27 42,19 55,18" fill="#ffd94a"/>
+                            <polygon points="60,26 24,78 96,78" fill="#5e9348"/>
+                            <polygon points="60,52 16,104 104,104" fill="#4f803c"/>
+                            <rect x="52" y="104" width="16" height="18" rx="2" fill="#7c5640"/>
+                            <circle class="tree-bulb bulb-a" style="color:#ff4d5a" cx="48" cy="68" r="3.8" fill="#e62e3d"/>
+                            <circle class="tree-bulb bulb-b" style="color:#ffe26a" cx="71" cy="71" r="3.8" fill="#ffda47"/>
+                            <circle class="tree-bulb bulb-c" style="color:#ff9ec2" cx="38" cy="94" r="3.8" fill="#f27ca9"/>
+                            <circle class="tree-bulb bulb-d" style="color:#ff5b66" cx="62" cy="91" r="3.8" fill="#e62e3d"/>
+                            <circle class="tree-bulb bulb-a" style="color:#ffe26a" cx="82" cy="96" r="3.8" fill="#ffda47"/>
+                        </svg>
+                    </div>
+                    <div class="actions-group">
+                        <button id="hug-btn" class="card-action-btn" type="button">
+                            <span>give me kiss and love</span>
+                            <span>💋🤍</span>
+                        </button>
+                        <button id="close-btn" class="close-btn" type="button">合上贺卡</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-front-flap">
+                <div class="card-face cover-front">
+                    <svg class="cover-svg" viewBox="0 0 300 486" preserveAspectRatio="xMidYMid slice">
+                        <path d="M0,486 L0,115 L36,62 L44,72 L56,56 L92,115 L125,168 L112,175 L154,238 L138,244 L178,308 L158,314 L198,376 L174,382 L222,448 L195,455 L245,486 Z" fill="#78bc42"/>
+                        <path d="M2,130 Q38,85 52,58 L95,128 Q128,175 148,218 L128,225 Q162,272 178,315 L154,322 Q188,370 205,408 L178,415 Q215,458 238,486 L0,486 Z" fill="#72b53e"/>
+                        <polygon points="44,18 51,34 69,36 55,47 59,64 44,55 29,64 33,47 19,36 37,34" fill="#ffe824" stroke="#f5d000" stroke-width="0.5"/>
+                        <path d="M0,165 C18,168 30,152 24,142 C18,132 10,148 22,162 C36,178 65,168 82,154" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <path d="M0,248 C18,255 32,242 26,228 C20,214 10,236 28,248 C52,264 78,244 74,232 C70,220 56,238 78,250 C102,262 126,248 138,236" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <path d="M0,338 C16,348 34,335 28,318 C22,300 8,328 30,342 C58,360 88,338 84,324 C80,310 64,332 90,345 C120,360 148,342 162,326" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <path d="M0,455 C20,468 36,445 26,432 C16,419 8,448 32,462 C62,478 82,452 72,440 C62,428 54,458 84,468 C118,478 140,456 155,445" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <circle cx="48" cy="108" r="8" fill="#f49ac1"/>
+                        <circle cx="24" cy="196" r="8.5" fill="#e61c24"/>
+                        <circle cx="8" cy="296" r="9.5" fill="#ffe824"/>
+                        <circle cx="38" cy="402" r="9.5" fill="#e61c24"/>
+                        <g fill="#ffe824" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5">
+                            <circle cx="18" cy="148" r="6.5"/><circle cx="66" cy="162" r="6.5"/><circle cx="48" cy="348" r="6.5"/>
+                        </g>
+                        <g fill="#f49ac1" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5">
+                            <circle cx="28" cy="238" r="7"/><circle cx="118" cy="238" r="7"/>
+                        </g>
+                        <g transform="translate(8, 0)">
+                            <circle cx="224" cy="264" r="14" fill="#f1f1ef"/><path d="M214,254 Q228,248 236,260 Q238,274 224,276" fill="#f1f1ef"/>
+                            <path d="M126,282 C136,272 172,272 185,280 L175,302 C152,312 128,312 118,302 Z" fill="#cfccc5"/>
+                            <path d="M118,302 C110,296 112,282 122,280 C128,284 128,298 118,302 Z" fill="#1d44a8"/>
+                            <ellipse cx="184" cy="236" rx="44" ry="62" transform="rotate(-10 184 236)" fill="#cfccc5"/>
+                            <path d="M150,204 C162,218 164,252 146,272 C138,256 138,224 150,204 Z" fill="#ebeae6"/>
+                            <path d="M168,200 C145,204 122,204 114,210 C106,216 108,226 118,226 C132,226 154,224 172,220 Z" fill="#cfccc5"/>
+                            <circle cx="195" cy="146" r="24" fill="#a8a4a0"/><path d="M188,136 C202,134 210,146 206,158 C198,158 190,150 188,136 Z" fill="#f4f3ef"/>
+                            <circle cx="110" cy="130" r="24" fill="#a8a4a0"/><path d="M106,120 C118,118 126,128 122,140 C114,142 106,134 106,120 Z" fill="#f4f3ef"/>
+                            <ellipse cx="152" cy="158" rx="45" ry="42" fill="#cfccc5"/>
+                            <path d="M116,120 L166,64 L196,134 Z" fill="#2b59c3"/>
+                            <circle cx="166" cy="58" r="10" fill="#f2f3f5"/><circle cx="160" cy="54" r="6" fill="#f2f3f5"/><circle cx="172" cy="54" r="6" fill="#f2f3f5"/><circle cx="162" cy="64" r="6" fill="#f2f3f5"/><circle cx="171" cy="63" r="6" fill="#f2f3f5"/>
+                            <path d="M110,126 C132,114 176,120 198,138 C202,144 196,154 188,150 C166,134 134,130 114,140 C106,142 104,130 110,126 Z" fill="#f2f3f5"/>
+                            <circle cx="128" cy="160" r="3" fill="#1c1c1c"/><circle cx="178" cy="168" r="3" fill="#1c1c1c"/>
+                            <ellipse cx="150" cy="168" rx="11" ry="15" transform="rotate(8 150 168)" fill="#1d1e20"/>
+                            <path d="M150,186 Q156,192 162,184" fill="none" stroke="#2c2c2c" stroke-width="1.6" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                    <div class="tape-label" style="color:#c81d25;font-size:19px;bottom:16%;left:32%;transform:rotate(-1deg);">merry</div>
+                    <div class="tape-label" style="color:#41783c;font-size:17px;bottom:7%;left:18%;transform:rotate(-2deg);">christmas</div>
+                </div>
+
+                <div class="card-face paper-texture inside-left">
+                    <div class="handwriting-frame">
+                        <div id="ink-layer"></div>
+                    </div>
+                    <div class="crease-line-left"></div>
+                </div>
+            </div>
+        </div>
+        <div id="open-hint">点击翻开 ✨</div>
+    </div>
+
+    <div id="kiss-popup" role="dialog" aria-modal="true" aria-label="像素小人亲亲动画">
+        <div class="kiss-card">
+            <canvas id="pixel-kiss-canvas" width="88" height="36"></canvas>
+            <div class="kiss-caption">我永远爱你宝贝 💋🤍</div>
+            <div class="kiss-sub">点任意处关闭</div>
+        </div>
+    </div>
+
+    <div id="hug-toast">我永远爱你宝贝</div>
+
+    <script>
+        const card = document.getElementById('christmas-card');
+        const openHint = document.getElementById('open-hint');
+        const closeBtn = document.getElementById('close-btn');
+        const hugBtn = document.getElementById('hug-btn');
+        const hugToast = document.getElementById('hug-toast');
+        const kissPopup = document.getElementById('kiss-popup');
+        const pixelCanvas = document.getElementById('pixel-kiss-canvas');
+        const pctx = pixelCanvas.getContext('2d');
+        const bgmAudio = document.getElementById('bgm-audio');
+        const musicToggle = document.getElementById('music-toggle');
+        const musicIcon = document.getElementById('music-icon');
+        const musicText = document.getElementById('music-text');
+        const inkLayer = document.getElementById('ink-layer');
+
+        let isOpen = false;
+        let toastTimer = null;
+        let kissClicks = 0;
+        const REQUIRED_KISSES = 5;
+        let popupTimer = null;
+        let pixelRaf = null;
+
+        function showToast(message) {
+            hugToast.textContent = message;
+            hugToast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3000);
+        }
+
+        function mountFallbackImage() {
+            const fallback = document.createElement('img');
+            fallback.src = 'image.jpg';
+            fallback.alt = 'To My Babe Chelsea';
+            fallback.className = 'fallback-multiply';
+            inkLayer.innerHTML = '';
+            inkLayer.appendChild(fallback);
+        }
+
+        function stripVerticalCreaseLines(alphaMask, w, h) {
+            const scanMinX = Math.floor(w * 0.08);
+            const scanMaxX = Math.floor(w * 0.35);
+            const minRunH = Math.floor(h * 0.16);
+            const maxColWidth = Math.max(2, Math.round(w * 0.012));
+
+            for (let x = scanMinX; x <= scanMaxX; x++) {
+                let runStart = -1;
+                let runLen = 0;
+
+                const flushRun = (start, len) => {
+                    if (len < minRunH) return;
+                    let thinCols = 0;
+                    for (let y = start; y < start + len; y += 3) {
+                        let left = x, right = x;
+                        while (left > 0 && alphaMask[y * w + (left - 1)] > 55) left--;
+                        while (right < w - 1 && alphaMask[y * w + (right + 1)] > 55) right++;
+                        if (right - left + 1 <= maxColWidth) thinCols++;
+                    }
+                    const sampled = Math.max(1, Math.ceil(len / 3));
+                    if (thinCols / sampled > 0.72) {
+                        for (let y = start; y < start + len; y++) {
+                            let left = x, right = x;
+                            while (left > 0 && alphaMask[y * w + (left - 1)] > 55) left--;
+                            while (right < w - 1 && alphaMask[y * w + (right + 1)] > 55) right++;
+                            if (right - left + 1 <= maxColWidth + 1) {
+                                for (let cx = left; cx <= right; cx++) alphaMask[y * w + cx] = 0;
+                            }
+                        }
+                    }
+                };
+
+                for (let y = 0; y < h; y++) {
+                    if (alphaMask[y * w + x] > 65) {
+                        if (runStart === -1) runStart = y;
+                        runLen++;
+                    } else {
+                        if (runStart !== -1) flushRun(runStart, runLen);
+                        runStart = -1; runLen = 0;
+                    }
+                }
+                if (runStart !== -1) flushRun(runStart, runLen);
+            }
+        }
+
+        (function loadCleanInk() {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const w = img.naturalWidth, h = img.naturalHeight;
+                if (!w || !h) return mountFallbackImage();
+
+                const srcCanvas = document.createElement('canvas');
+                srcCanvas.width = w; srcCanvas.height = h;
+                const sctx = srcCanvas.getContext('2d');
+                sctx.drawImage(img, 0, 0);
+
+                const bgCanvas = document.createElement('canvas');
+                const bw = Math.max(24, Math.round(w / 14));
+                const bh = Math.max(24, Math.round(h / 14));
+                bgCanvas.width = bw; bgCanvas.height = bh;
+                const bctx = bgCanvas.getContext('2d');
+                bctx.filter = 'blur(4px)';
+                bctx.drawImage(img, 0, 0, bw, bh);
+
+                const bgFull = document.createElement('canvas');
+                bgFull.width = w; bgFull.height = h;
+                bgFull.getContext('2d').drawImage(bgCanvas, 0, 0, w, h);
+
+                try {
+                    const srcData = sctx.getImageData(0, 0, w, h).data;
+                    const bgData = bgFull.getContext('2d').getImageData(0, 0, w, h).data;
+                    const alphaMask = new Uint8Array(w * h);
+
+                    for (let i = 0, p = 0; i < srcData.length; i += 4, p++) {
+                        const sLum = srcData[i] * 0.299 + srcData[i + 1] * 0.587 + srcData[i + 2] * 0.114;
+                        const bLum = bgData[i] * 0.299 + bgData[i + 1] * 0.587 + bgData[i + 2] * 0.114;
+                        const diff = bLum - sLum;
+                        alphaMask[p] = (diff <= 14 || sLum > 228) ? 0 : Math.min(255, Math.round(Math.pow((diff - 14) / 58, 0.72) * 255));
+                    }
+
+                    stripVerticalCreaseLines(alphaMask, w, h);
+
+                    const outCanvas = document.createElement('canvas');
+                    outCanvas.width = w; outCanvas.height = h;
+                    const octx = outCanvas.getContext('2d');
+                    const outImg = octx.createImageData(w, h);
+                    const out = outImg.data;
+                    for (let i = 0, p = 0; i < out.length; i += 4, p++) {
+                        out[i] = 44; out[i + 1] = 40; out[i + 2] = 38; out[i + 3] = alphaMask[p];
+                    }
+                    octx.putImageData(outImg, 0, 0);
+                    inkLayer.innerHTML = '';
+                    inkLayer.appendChild(outCanvas);
+                } catch (_) {
+                    mountFallbackImage();
+                }
+            };
+            img.onerror = mountFallbackImage;
+            img.src = 'image.jpg';
+        })();
+
+        function drawPixelHeart(x, y, color) {
+            const pts = [
+                [1,0],[2,0],[4,0],[5,0],
+                [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],
+                [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],
+                [1,3],[2,3],[3,3],[4,3],[5,3],
+                [2,4],[3,4],[4,4],
+                [3,5]
+            ];
+            pctx.fillStyle = color;
+            for (const [dx, dy] of pts) pctx.fillRect(x + dx, y + dy, 1, 1);
+        }
+
+        function drawPixelPerson(ox, oy, isChelsea, kissing) {
+            pctx.fillStyle = '#f2d3be';
+            pctx.fillRect(ox + 3, oy + 5, 10, 9);
+            pctx.fillStyle = '#e7b3a8';
+            pctx.fillRect(ox + 4, oy + 10, 2, 1);
+            pctx.fillRect(ox + 10, oy + 10, 2, 1);
+
+            if (!isChelsea) {
+                pctx.fillStyle = '#efe2a6';
+                pctx.fillRect(ox + 2, oy + 1, 12, 4);
+                pctx.fillRect(ox + 2, oy + 5, 2, 5);
+                pctx.fillRect(ox + 12, oy + 5, 2, 4);
+                pctx.fillRect(ox + 7, oy + 4, 5, 2);
+                pctx.fillStyle = '#2b2523';
+                pctx.fillRect(ox + 5, oy + 8, 2, 1);
+                pctx.fillRect(ox + 10, oy + 8, 2, 1);
+                pctx.fillStyle = kissing ? '#d63b4b' : '#9c5a57';
+                pctx.fillRect(ox + (kissing ? 12 : 7), oy + 11, 2, 1);
+                pctx.fillStyle = '#f4f2ed';
+                pctx.fillRect(ox + 2, oy + 14, 12, 8);
+                pctx.fillStyle = '#4a5262';
+                pctx.fillRect(ox + 4, oy + 22, 3, 5);
+                pctx.fillRect(ox + 9, oy + 22, 3, 5);
+            } else {
+                // Chelsea：整体亚麻金长发（不单独留黑发根）
+                pctx.fillStyle = '#d5b67a';
+                pctx.fillRect(ox + 2, oy + 1, 12, 4);
+                pctx.fillRect(ox + 1, oy + 4, 2, 16);
+                pctx.fillRect(ox + 13, oy + 4, 2, 16);
+                pctx.fillRect(ox + 2, oy + 19, 3, 3);
+                pctx.fillRect(ox + 11, oy + 19, 3, 3);
+                pctx.fillStyle = '#2b2523';
+                pctx.fillRect(ox + 4, oy + 8, 2, 1);
+                pctx.fillRect(ox + 9, oy + 8, 2, 1);
+                pctx.fillStyle = kissing ? '#d93f52' : '#b46266';
+                pctx.fillRect(ox + (kissing ? 2 : 7), oy + 11, 2, 1);
+                pctx.fillStyle = '#faf7f2';
+                pctx.fillRect(ox + 2, oy + 14, 12, 8);
+                pctx.fillStyle = '#4a5262';
+                pctx.fillRect(ox + 4, oy + 22, 3, 5);
+                pctx.fillRect(ox + 9, oy + 22, 3, 5);
+            }
+        }
+
+        function drawBeady(ox, oy, bob) {
+            const y = oy + bob;
+            pctx.fillStyle = '#ffffff';
+            pctx.fillRect(ox + 1, y + 2, 8, 6);
+            pctx.fillRect(ox, y + 4, 2, 4);
+            pctx.fillRect(ox + 8, y + 4, 2, 4);
+            pctx.fillStyle = '#242222';
+            pctx.fillRect(ox + 3, y + 4, 1, 1);
+            pctx.fillRect(ox + 6, y + 4, 1, 1);
+            pctx.fillRect(ox + 4, y + 6, 2, 1);
+        }
+
+        function drawPookie(ox, oy, bob) {
+            const y = oy + bob;
+            pctx.fillStyle = '#7c7e83';
+            pctx.fillRect(ox + 1, y + 2, 9, 5);
+            pctx.fillStyle = '#4d4f54';
+            pctx.fillRect(ox, y + 1, 2, 4);
+            pctx.fillRect(ox + 9, y + 1, 2, 4);
+            pctx.fillStyle = '#f0eee9';
+            pctx.fillRect(ox + 2, y + 5, 7, 3);
+            pctx.fillStyle = '#1f1f21';
+            pctx.fillRect(ox + 3, y + 4, 1, 1);
+            pctx.fillRect(ox + 7, y + 4, 1, 1);
+            pctx.fillRect(ox + 5, y + 5, 2, 1);
+        }
+
+        function startPixelKissAnimation() {
+            if (pixelRaf) cancelAnimationFrame(pixelRaf);
+            const start = performance.now();
+            function frame(now) {
+                const t = (now - start) / 1000;
+                pctx.clearRect(0, 0, 88, 36);
+
+                const progress = Math.min(1, t / 0.85);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const leftX = Math.round(14 + ease * 15);
+                const rightX = Math.round(58 - ease * 15);
+                const bob = Math.round(Math.sin(t * 7) * 1);
+                const kissing = progress > 0.82;
+
+                drawPixelPerson(leftX, 4 + bob, false, kissing);
+                drawPixelPerson(rightX, 4 - bob, true, kissing);
+
+                const dogBob = Math.round(Math.sin(t * 5) * 1);
+                drawBeady(3, 27, dogBob);
+                drawPookie(74, 27, -dogBob);
+
+                if (t > 0.35) {
+                    const hy = Math.max(0, Math.round(6 - (t % 1.2) * 4));
+                    drawPixelHeart(41, hy, '#e02438');
+                }
+                if (kissing && Math.sin(t * 10) > 0) {
+                    drawPixelHeart(33, 2, '#f49ac1');
+                    drawPixelHeart(49, 2, '#ffffff');
+                }
+
+                pixelRaf = requestAnimationFrame(frame);
+            }
+            pixelRaf = requestAnimationFrame(frame);
+        }
+
+        function openKissPopup() {
+            kissPopup.classList.add('show');
+            startPixelKissAnimation();
+            if (popupTimer) clearTimeout(popupTimer);
+            popupTimer = setTimeout(() => closeKissPopup(), 4500);
+        }
+
+        function closeKissPopup() {
+            kissPopup.classList.remove('show');
+            if (pixelRaf) {
+                cancelAnimationFrame(pixel
