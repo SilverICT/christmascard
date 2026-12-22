@@ -541,7 +541,7 @@
 
     <div id="polaroid-overlay" class="polaroid-overlay" role="dialog" aria-modal="true" aria-label="圣诞宝丽来">
         <button class="polaroid-close" type="button" aria-label="关闭宝丽来"></button>
-        <div class="polaroid-card"><img class="polaroid-image" src="flip.png" onerror="this.onerror=null;this.src='flip.avif'" alt="宝丽来照片"><div class="polaroid-caption">CHRISTMAS · 2026</div><div class="polaroid-note">Merry Christmas, Chelsea ♡</div></div>
+        <div class="polaroid-card"><img class="polaroid-image" src="flip.png" onerror="this.onerror=null;this.src='flip.avif'" alt="宝丽来照片"><div class="polaroid-caption">CHRISTMAS · 2026</div><div class="polaroid-note">Merry Christmas, my seababy ♡</div></div>
     </div>
 
     <div id="kiss-popup" role="dialog" aria-modal="true" aria-label="像素小人亲亲动画">
@@ -624,6 +624,16 @@
         });
         giftTrigger.addEventListener('pointercancel', () => { giftLastPoint = null; });
         polaroidOverlay.addEventListener('click', () => polaroidOverlay.classList.remove('show'));
+        function resetGiftBox() {
+            giftShakes = 0;
+            giftLastShake = 0;
+            giftLastPoint = null;
+            giftDirection = 0;
+            giftTravel = 0;
+            giftMoved = false;
+            giftTrigger.classList.remove('is-opening', 'shake');
+            giftCountLabel.textContent = '甩一甩礼物盒 5 次';
+        }
         let isOpen = false;
         let toastTimer = null;
         let kissClicks = 0;
@@ -890,6 +900,8 @@
             isOpen = false;
             kissClicks = 0;
             closeKissPopup();
+            polaroidOverlay.classList.remove('show');
+            resetGiftBox();
             card.classList.remove('is-open');
             setTimeout(() => {
                 openHint.style.opacity = '1';
