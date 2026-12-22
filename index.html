@@ -663,9 +663,8 @@
         }
 
         function stripVerticalCreaseLines(alphaMask, w, h) {
-            // The crease is in the narrow blank margin along the image's left edge.
-            const scanMinX = Math.floor(w * 0.01);
-            const scanMaxX = Math.floor(w * 0.08);
+            const scanMinX = Math.floor(w * 0.08);
+            const scanMaxX = Math.floor(w * 0.35);
             const minRunH = Math.floor(h * 0.16);
             const maxColWidth = Math.max(2, Math.round(w * 0.012));
 
