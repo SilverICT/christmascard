@@ -29,7 +29,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* 飘雪与礼花画布（不挡点击） */
         #fx-canvas {
             position: fixed;
             inset: 0;
@@ -39,7 +38,6 @@
             z-index: 35;
         }
 
-        /* 雪花暴走堆积层（仅在 blizzard 模式启用擦除） */
         #blizzard-canvas {
             position: fixed;
             inset: 0;
@@ -50,9 +48,7 @@
             touch-action: none;
             cursor: grab;
         }
-        #blizzard-canvas.active {
-            display: block;
-        }
+        #blizzard-canvas.active { display: block; }
 
         #blizzard-tip {
             position: fixed;
@@ -65,16 +61,14 @@
             gap: 10px;
             padding: 8px 16px;
             border-radius: 999px;
-            background: rgba(34, 31, 29, 0.82);
+            background: rgba(34, 31, 29, 0.85);
             color: #f8f4ef;
             font-size: 13px;
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255,255,255,0.22);
             font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
         }
-        #blizzard-tip.active {
-            display: inline-flex;
-        }
+        #blizzard-tip.active { display: inline-flex; }
         #clear-snow-btn {
             border: 0;
             border-radius: 999px;
@@ -441,4 +435,459 @@
                     <svg class="cover-svg" viewBox="0 0 300 486" preserveAspectRatio="xMidYMid slice">
                         <path d="M0,486 L0,115 L36,62 L44,72 L56,56 L92,115 L125,168 L112,175 L154,238 L138,244 L178,308 L158,314 L198,376 L174,382 L222,448 L195,455 L245,486 Z" fill="#78bc42"/>
                         <path d="M2,130 Q38,85 52,58 L95,128 Q128,175 148,218 L128,225 Q162,272 178,315 L154,322 Q188,370 205,408 L178,415 Q215,458 238,486 L0,486 Z" fill="#72b53e"/>
-                        <polygon points="44,18 51,34 69,36 55,47 59,64 44,55 29,64
+                        <polygon points="44,18 51,34 69,36 55,47 59,64 44,55 29,64 33,47 19,36 37,34" fill="#ffe824" stroke="#f5d000" stroke-width="0.5"/>
+                        <path d="M0,165 C18,168 30,152 24,142 C18,132 10,148 22,162 C36,178 65,168 82,154" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <path d="M0,248 C18,255 32,242 26,228 C20,214 10,236 28,248 C52,264 78,244 74,232 C70,220 56,238 78,250 C102,262 126,248 138,236" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <path d="M0,338 C16,348 34,335 28,318 C22,300 8,328 30,342 C58,360 88,338 84,324 C80,310 64,332 90,345 C120,360 148,342 162,326" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <path d="M0,455 C20,468 36,445 26,432 C16,419 8,448 32,462 C62,478 82,452 72,440 C62,428 54,458 84,468 C118,478 140,456 155,445" fill="none" stroke="#1f2922" stroke-width="1.4"/>
+                        <circle cx="48" cy="108" r="8" fill="#f49ac1"/>
+                        <circle cx="24" cy="196" r="8.5" fill="#e61c24"/>
+                        <circle cx="8" cy="296" r="9.5" fill="#ffe824"/>
+                        <circle cx="38" cy="402" r="9.5" fill="#e61c24"/>
+                        <g fill="#ffe824" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5">
+                            <circle cx="18" cy="148" r="6.5"/><circle cx="66" cy="162" r="6.5"/><circle cx="48" cy="348" r="6.5"/>
+                        </g>
+                        <g fill="#f49ac1" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5">
+                            <circle cx="28" cy="238" r="7"/><circle cx="118" cy="238" r="7"/>
+                        </g>
+                        <g transform="translate(8, 0)">
+                            <circle cx="224" cy="264" r="14" fill="#f1f1ef"/><path d="M214,254 Q228,248 236,260 Q238,274 224,276" fill="#f1f1ef"/>
+                            <path d="M126,282 C136,272 172,272 185,280 L175,302 C152,312 128,312 118,302 Z" fill="#cfccc5"/>
+                            <path d="M118,302 C110,296 112,282 122,280 C128,284 128,298 118,302 Z" fill="#1d44a8"/>
+                            <ellipse cx="184" cy="236" rx="44" ry="62" transform="rotate(-10 184 236)" fill="#cfccc5"/>
+                            <path d="M150,204 C162,218 164,252 146,272 C138,256 138,224 150,204 Z" fill="#ebeae6"/>
+                            <path d="M168,200 C145,204 122,204 114,210 C106,216 108,226 118,226 C132,226 154,224 172,220 Z" fill="#cfccc5"/>
+                            <circle cx="195" cy="146" r="24" fill="#a8a4a0"/><path d="M188,136 C202,134 210,146 206,158 C198,158 190,150 188,136 Z" fill="#f4f3ef"/>
+                            <circle cx="110" cy="130" r="24" fill="#a8a4a0"/><path d="M106,120 C118,118 126,128 122,140 C114,142 106,134 106,120 Z" fill="#f4f3ef"/>
+                            <ellipse cx="152" cy="158" rx="45" ry="42" fill="#cfccc5"/>
+                            <path d="M116,120 L166,64 L196,134 Z" fill="#2b59c3"/>
+                            <circle cx="166" cy="58" r="10" fill="#f2f3f5"/><circle cx="160" cy="54" r="6" fill="#f2f3f5"/><circle cx="172" cy="54" r="6" fill="#f2f3f5"/><circle cx="162" cy="64" r="6" fill="#f2f3f5"/><circle cx="171" cy="63" r="6" fill="#f2f3f5"/>
+                            <path d="M110,126 C132,114 176,120 198,138 C202,144 196,154 188,150 C166,134 134,130 114,140 C106,142 104,130 110,126 Z" fill="#f2f3f5"/>
+                            <circle cx="128" cy="160" r="3" fill="#1c1c1c"/><circle cx="178" cy="168" r="3" fill="#1c1c1c"/>
+                            <ellipse cx="150" cy="168" rx="11" ry="15" transform="rotate(8 150 168)" fill="#1d1e20"/>
+                            <path d="M150,186 Q156,192 162,184" fill="none" stroke="#2c2c2c" stroke-width="1.6" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                    <div class="tape-label" style="color:#c81d25;font-size:19px;bottom:16%;left:32%;transform:rotate(-1deg);">merry</div>
+                    <div class="tape-label" style="color:#41783c;font-size:17px;bottom:7%;left:18%;transform:rotate(-2deg);">christmas</div>
+                </div>
+
+                <div class="card-face paper-texture inside-left">
+                    <div class="handwriting-frame">
+                        <canvas id="ink-canvas"></canvas>
+                    </div>
+                    <div class="crease-line-left"></div>
+                </div>
+            </div>
+        </div>
+        <div id="open-hint">点击翻开 ✨</div>
+    </div>
+
+    <div id="hug-toast">我永远爱你宝贝</div>
+
+    <script>
+        const card = document.getElementById('christmas-card');
+        const openHint = document.getElementById('open-hint');
+        const closeBtn = document.getElementById('close-btn');
+        const hugBtn = document.getElementById('hug-btn');
+        const hugToast = document.getElementById('hug-toast');
+        const bgmAudio = document.getElementById('bgm-audio');
+        const musicToggle = document.getElementById('music-toggle');
+        const musicIcon = document.getElementById('music-icon');
+        const musicText = document.getElementById('music-text');
+        const volSlider = document.getElementById('vol-slider');
+        const inkCanvas = document.getElementById('ink-canvas');
+        const inkCtx = inkCanvas.getContext('2d');
+
+        let isOpen = false;
+        let toastTimer = null;
+        let fadeTimer = null;
+        let blendedInkCanvas = null;
+
+        function showToast(message) {
+            hugToast.textContent = message;
+            hugToast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => hugToast.classList.remove('show'), 3200);
+        }
+
+        function renderInk() {
+            const rect = inkCanvas.parentElement.getBoundingClientRect();
+            const cw = Math.max(1, Math.floor(rect.width));
+            const ch = Math.max(1, Math.floor(rect.height));
+            if (inkCanvas.width !== cw || inkCanvas.height !== ch) {
+                inkCanvas.width = cw;
+                inkCanvas.height = ch;
+            }
+            inkCtx.clearRect(0, 0, cw, ch);
+            if (!blendedInkCanvas) return;
+            const iw = blendedInkCanvas.width;
+            const ih = blendedInkCanvas.height;
+            const scale = Math.min(cw / iw, ch / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            const dx = (cw - dw) / 2;
+            const dy = (ch - dh) / 2;
+            inkCtx.drawImage(blendedInkCanvas, dx, dy, dw, dh);
+        }
+
+        function buildBlendedInk() {
+            const img = new Image();
+            img.onload = () => {
+                const w = img.naturalWidth;
+                const h = img.naturalHeight;
+                const off = document.createElement('canvas');
+                off.width = w;
+                off.height = h;
+                const octx = off.getContext('2d');
+                octx.drawImage(img, 0, 0);
+                try {
+                    const data = octx.getImageData(0, 0, w, h);
+                    const px = data.data;
+                    for (let i = 0; i < px.length; i += 4) {
+                        const lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+                        if (lum > 214) {
+                            px[i + 3] = 0;
+                        } else {
+                            const t = Math.min(1, (214 - lum) / 88);
+                            px[i] = Math.round(227 - t * 184);
+                            px[i + 1] = Math.round(226 - t * 186);
+                            px[i + 2] = Math.round(221 - t * 183);
+                            px[i + 3] = Math.min(255, Math.round(Math.pow(t, 0.78) * 255));
+                        }
+                    }
+                    octx.putImageData(data, 0, 0);
+
+                    const feather = document.createElement('canvas');
+                    feather.width = w;
+                    feather.height = h;
+                    const fctx = feather.getContext('2d');
+                    fctx.drawImage(off, 0, 0);
+                    fctx.globalCompositeOperation = 'destination-in';
+                    const gradX = fctx.createLinearGradient(0, 0, w, 0);
+                    gradX.addColorStop(0, 'rgba(0,0,0,0)');
+                    gradX.addColorStop(0.05, 'rgba(0,0,0,1)');
+                    gradX.addColorStop(0.95, 'rgba(0,0,0,1)');
+                    gradX.addColorStop(1, 'rgba(0,0,0,0)');
+                    fctx.fillStyle = gradX;
+                    fctx.fillRect(0, 0, w, h);
+
+                    const gradY = fctx.createLinearGradient(0, 0, 0, h);
+                    gradY.addColorStop(0, 'rgba(0,0,0,0)');
+                    gradY.addColorStop(0.04, 'rgba(0,0,0,1)');
+                    gradY.addColorStop(0.95, 'rgba(0,0,0,1)');
+                    gradY.addColorStop(1, 'rgba(0,0,0,0)');
+                    fctx.fillStyle = gradY;
+                    fctx.fillRect(0, 0, w, h);
+
+                    blendedInkCanvas = feather;
+                } catch (_) {
+                    blendedInkCanvas = img;
+                }
+                renderInk();
+            };
+            img.src = 'image.jpg';
+        }
+
+        buildBlendedInk();
+        window.addEventListener('resize', renderInk);
+
+        function getTargetVolume() {
+            return Math.min(1, Math.max(0, Number(volSlider.value) / 100));
+        }
+
+        function fadeInAudio(durationMs = 2400) {
+            if (fadeTimer) clearInterval(fadeTimer);
+            const target = getTargetVolume();
+            const startVol = Math.min(0.04, target * 0.1);
+            bgmAudio.volume = startVol;
+            const steps = 24;
+            const stepMs = durationMs / steps;
+            let currentStep = 0;
+            fadeTimer = setInterval(() => {
+                currentStep += 1;
+                const latestTarget = getTargetVolume();
+                const nextVol = startVol + (latestTarget - startVol) * (currentStep / steps);
+                bgmAudio.volume = Math.min(latestTarget, Math.max(0, nextVol));
+                if (currentStep >= steps) {
+                    clearInterval(fadeTimer);
+                    fadeTimer = null;
+                }
+            }, stepMs);
+        }
+
+        function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
+
+        function playMp3WithFade() {
+            return bgmAudio.play().then(() => {
+                syncAudioUI();
+                fadeInAudio(2400);
+                return true;
+            }).catch(() => {
+                syncAudioUI();
+                return false;
+            });
+        }
+
+        bgmAudio.addEventListener('play', syncAudioUI);
+        bgmAudio.addEventListener('pause', () => {
+            if (fadeTimer) clearInterval(fadeTimer);
+            syncAudioUI();
+        });
+        bgmAudio.addEventListener('error', () => {
+            syncAudioUI();
+            musicText.textContent = '未找到 aespajgb.mp3';
+            showToast('请确认 aespajgb.mp3 与 index.html 在同一目录');
+        });
+
+        volSlider.addEventListener('input', () => {
+            if (fadeTimer) clearInterval(fadeTimer);
+            bgmAudio.volume = getTargetVolume();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            bgmAudio.volume = Math.min(0.04, getTargetVolume() * 0.1);
+            playMp3WithFade();
+        });
+        document.addEventListener('pointerdown', () => {
+            if (bgmAudio.paused) playMp3WithFade();
+        }, { once: true });
+
+        musicToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (bgmAudio.paused) {
+                playMp3WithFade().then((ok) => { if (!ok) showToast('请点一下页面或检查 aespajgb.mp3'); });
+            } else {
+                bgmAudio.pause();
+            }
+        });
+
+        function openCard() {
+            if (isOpen) return;
+            isOpen = true;
+            card.classList.add('is-open');
+            openHint.style.opacity = '0';
+            openHint.style.pointerEvents = 'none';
+            if (bgmAudio.paused) playMp3WithFade();
+            spawnConfettiBurst();
+        }
+
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('#hug-btn') || e.target.closest('#close-btn')) return;
+            openCard();
+        });
+
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isOpen = false;
+            card.classList.remove('is-open');
+            setTimeout(() => {
+                openHint.style.opacity = '1';
+                openHint.style.pointerEvents = 'auto';
+            }, 550);
+        });
+
+        hugBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const rect = hugBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top;
+            const emojis = ['💋', '😘', '🤍', '❤️', '💕', '✨'];
+            for (let i = 0; i < 16; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'floating-heart';
+                    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    el.style.left = `${centerX + (Math.random() - 0.5) * 76}px`;
+                    el.style.top = `${centerY}px`;
+                    el.style.fontSize = `${17 + Math.random() * 14}px`;
+                    el.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 75}px`);
+                    el.style.setProperty('--drift-x2', `${(Math.random() - 0.5) * 150}px`);
+                    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 45}deg`);
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 2900);
+                }, i * 70);
+            }
+            showToast('我永远爱你宝贝');
+        });
+
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        const blizzardCanvas = document.getElementById('blizzard-canvas');
+        const bctx = blizzardCanvas.getContext('2d');
+        const blizzardTip = document.getElementById('blizzard-tip');
+        const clearSnowBtn = document.getElementById('clear-snow-btn');
+        const snowToggle = document.getElementById('snow-toggle');
+        const snowText = document.getElementById('snow-text');
+
+        let cw = 0, ch = 0;
+        let snowLevel = 1; // 默认来点雪花吧😉，不盖暴走层
+        let blizzardPile = 0;
+        let isWiping = false;
+        let wipeStrokes = 0;
+        const snowflakes = [];
+        const confetti = [];
+
+        function resizeAll() {
+            cw = canvas.width = blizzardCanvas.width = window.innerWidth;
+            ch = canvas.height = blizzardCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeAll);
+        resizeAll();
+
+        function rebuildFlakes(count) {
+            snowflakes.length = 0;
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * cw, y: Math.random() * ch,
+                    r: Math.random() * 2.8 + 1.0,
+                    speedY: Math.random() * 0.9 + 0.35,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    opacity: Math.random() * 0.65 + 0.25,
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        rebuildFlakes(55);
+
+        function enterBlizzard() {
+            blizzardCanvas.classList.add('active');
+            blizzardTip.classList.add('active');
+            blizzardPile = 0;
+            wipeStrokes = 0;
+            bctx.clearRect(0, 0, cw, ch);
+            bctx.fillStyle = 'rgba(244, 247, 250, 0.25)';
+            bctx.fillRect(0, 0, cw, ch);
+        }
+
+        function exitBlizzard() {
+            blizzardCanvas.classList.remove('active');
+            blizzardTip.classList.remove('active');
+            bctx.clearRect(0, 0, cw, ch);
+            blizzardPile = 0;
+            wipeStrokes = 0;
+        }
+
+        function applySnowLevel(level) {
+            snowLevel = level;
+            if (level === 0) {
+                snowText.textContent = '雪花：关';
+                exitBlizzard();
+            } else if (level === 1) {
+                snowText.textContent = '来点雪花吧😉';
+                exitBlizzard();
+                rebuildFlakes(55);
+            } else if (level === 2) {
+                snowText.textContent = '再多点雪花吧😉';
+                exitBlizzard();
+                rebuildFlakes(140);
+            } else {
+                snowText.textContent = '雪花暴走';
+                rebuildFlakes(200);
+                enterBlizzard();
+            }
+        }
+
+        snowToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applySnowLevel((snowLevel + 1) % 4);
+        });
+
+        function wipeAt(x, y) {
+            bctx.save();
+            bctx.globalCompositeOperation = 'destination-out';
+            const radius = Math.max(44, Math.min(cw, ch) * 0.1);
+            const grad = bctx.createRadialGradient(x, y, radius * 0.2, x, y, radius);
+            grad.addColorStop(0, 'rgba(0,0,0,1)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            bctx.fillStyle = grad;
+            bctx.beginPath();
+            bctx.arc(x, y, radius, 0, Math.PI * 2);
+            bctx.fill();
+            bctx.restore();
+            wipeStrokes += 1;
+            if (wipeStrokes >= 24) {
+                exitBlizzard();
+                snowLevel = 1;
+                snowText.textContent = '来点雪花吧😉';
+                showToast('积雪擦开啦，点贺卡翻开 ✨');
+            }
+        }
+
+        blizzardCanvas.addEventListener('pointerdown', (e) => {
+            isWiping = true;
+            wipeAt(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointermove', (e) => {
+            if (!isWiping || snowLevel !== 3) return;
+            wipeAt(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointerup', () => { isWiping = false; });
+
+        clearSnowBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            exitBlizzard();
+            snowLevel = 1;
+            snowText.textContent = '来点雪花吧😉';
+            showToast('积雪扫清啦，快打开贺卡吧 ✨');
+        });
+
+        function spawnConfettiBurst() {
+            const colors = ['#f5d061', '#c81d25', '#ffffff', '#f49ac1', '#78bc42'];
+            const ox = cw / 2, oy = ch / 2;
+            for (let i = 0; i < 65; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                confetti.push({
+                    x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2.5,
+                    size: Math.random() * 5 + 3, color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1, decay: Math.random() * 0.012 + 0.008, rot: Math.random() * Math.PI
+                });
+            }
+        }
+
+        function animateFX() {
+            ctx.clearRect(0, 0, cw, ch);
+            if (snowLevel > 0) {
+                const speedMul = snowLevel === 3 ? 2.4 : (snowLevel === 2 ? 1.5 : 1);
+                for (let f of snowflakes) {
+                    f.wobble += 0.018;
+                    f.y += f.speedY * speedMul;
+                    f.x += Math.sin(f.wobble) * (snowLevel === 3 ? 1.4 : 0.45) + f.speedX;
+                    if (f.y > ch + 10) { f.y = -10; f.x = Math.random() * cw; }
+                    if (f.x > cw + 10) f.x = -10;
+                    if (f.x < -10) f.x = cw + 10;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 250, 245, ${f.opacity})`;
+                    ctx.fill();
+                }
+            }
+
+            if (snowLevel === 3 && blizzardCanvas.classList.contains('active')) {
+                blizzardPile = Math.min(1, blizzardPile + 0.003);
+                bctx.save();
+                bctx.globalCompositeOperation = 'source-over';
+                bctx.fillStyle = 'rgba(246, 248, 250, 0.025)';
+                bctx.fillRect(0, 0, cw, ch);
+                const pileH = ch * Math.min(0.32, blizzardPile * 0.45);
+                bctx.fillStyle = 'rgba(250, 252, 255, 0.1)';
+                bctx.fillRect(0, ch - pileH, cw, pileH);
+                bctx.restore();
+            }
+
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.x += c.vx; c.y += c.vy; c.vy += 0.12; c.rot += 0.1; c.life -= c.decay;
+                if (c.life <= 0) { confetti.splice(i, 1); continue; }
+                ctx.save();
+                ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = c.life;
+                ctx.fillStyle = c.color; ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+                ctx.restore();
+            }
+            requestAnimationFrame(animateFX);
+        }
+        animateFX();
+    </script>
+</body>
+</html>
