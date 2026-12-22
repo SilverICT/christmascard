@@ -260,6 +260,31 @@
             width: min(72%, 132px);
             height: auto;
             display: block;
+            overflow: visible;
+        }
+
+        /* 圣诞树亮灯呼吸动画 */
+        .tree-star {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: starGlow 2.4s ease-in-out infinite;
+        }
+        .tree-light {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: twinkle 1.8s ease-in-out infinite;
+        }
+        .tree-light.g1 { animation-delay: 0s; }
+        .tree-light.g2 { animation-delay: 0.6s; }
+        .tree-light.g3 { animation-delay: 1.2s; }
+
+        @keyframes starGlow {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(243, 211, 91, 0.6)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 9px rgba(255, 224, 102, 0.95)); transform: scale(1.06); }
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.45; filter: none; transform: scale(0.92); }
+            50% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); transform: scale(1.18); }
         }
 
         .actions-group {
@@ -425,15 +450,18 @@
                     <div class="greeting-group">
                         <div class="editorial-title">Merry Christmas</div>
                         <svg class="mini-tree-svg" viewBox="0 0 120 136" aria-hidden="true">
-                            <polygon points="60,6 65,18 78,19 68,27 71,39 60,32 49,39 52,27 42,19 55,18" fill="#e6b82e"/>
+                            <polygon class="tree-star" points="60,6 65,18 78,19 68,27 71,39 60,32 49,39 52,27 42,19 55,18" fill="#f3d35b"/>
                             <polygon points="60,26 24,78 96,78" fill="#5e9348"/>
                             <polygon points="60,52 16,104 104,104" fill="#4f803c"/>
                             <rect x="52" y="104" width="16" height="18" rx="2" fill="#7c5640"/>
-                            <circle cx="48" cy="68" r="3.5" fill="#c81d25"/>
-                            <circle cx="71" cy="71" r="3.5" fill="#f3d35b"/>
-                            <circle cx="38" cy="94" r="3.5" fill="#e88aa8"/>
-                            <circle cx="62" cy="91" r="3.5" fill="#c81d25"/>
-                            <circle cx="82" cy="96" r="3.5" fill="#f3d35b"/>
+                            <circle class="tree-light g1" cx="48" cy="68" r="3.6" fill="#ff4d5a" color="#ff4d5a"/>
+                            <circle class="tree-light g2" cx="71" cy="71" r="3.6" fill="#ffe066" color="#ffe066"/>
+                            <circle class="tree-light g3" cx="38" cy="94" r="3.6" fill="#ff99c8" color="#ff99c8"/>
+                            <circle class="tree-light g2" cx="62" cy="91" r="3.6" fill="#ff4d5a" color="#ff4d5a"/>
+                            <circle class="tree-light g1" cx="82" cy="96" r="3.6" fill="#ffe066" color="#ffe066"/>
+                            <circle class="tree-light g3" cx="60" cy="54" r="2.8" fill="#7ce8ff" color="#7ce8ff"/>
+                            <circle class="tree-light g1" cx="50" cy="83" r="2.8" fill="#ffe066" color="#ffe066"/>
+                            <circle class="tree-light g2" cx="74" cy="86" r="2.8" fill="#ff99c8" color="#ff99c8"/>
                         </svg>
                     </div>
                     <div class="actions-group">
@@ -662,7 +690,7 @@
             for (const [dx, dy] of pts) pctx.fillRect(x + dx, y + dy, 1, 1);
         }
 
-        // 左：浅金侧分短发（Silver）；右：棕长发微卷（Chelsea）
+        // 左：浅金侧分短发（Silver）；右：黑发根 + 亚麻金长发（Chelsea）
         function drawPixelPerson(ox, oy, isChelsea, kissing) {
             pctx.fillStyle = '#f2d3be';
             pctx.fillRect(ox + 3, oy + 5, 10, 9);
@@ -687,10 +715,16 @@
                 pctx.fillRect(ox + 4, oy + 22, 3, 5);
                 pctx.fillRect(ox + 9, oy + 22, 3, 5);
             } else {
-                pctx.fillStyle = '#6c4534';
-                pctx.fillRect(ox + 2, oy + 1, 12, 4);
+                // 黑发根
+                pctx.fillStyle = '#231f1e';
+                pctx.fillRect(ox + 2, oy + 1, 12, 3);
+                pctx.fillRect(ox + 2, oy + 4, 4, 1);
+                pctx.fillRect(ox + 10, oy + 4, 4, 1);
+                // 亚麻金/蜜糖浅金长发
+                pctx.fillStyle = '#d9b778';
                 pctx.fillRect(ox + 1, oy + 4, 2, 16);
                 pctx.fillRect(ox + 13, oy + 4, 2, 16);
+                pctx.fillRect(ox + 6, oy + 4, 4, 1);
                 pctx.fillRect(ox + 2, oy + 19, 3, 3);
                 pctx.fillRect(ox + 11, oy + 19, 3, 3);
                 pctx.fillStyle = '#2b2523';
@@ -706,7 +740,6 @@
             }
         }
 
-        // Beady：白毛马尔济斯；Pookie：椒盐/灰白迷你雪纳瑞
         function drawBeady(ox, oy, bob) {
             const y = oy + bob;
             pctx.fillStyle = '#ffffff';
