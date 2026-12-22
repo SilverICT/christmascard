@@ -167,8 +167,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 9%;
+            justify-content: space-between;
+            padding: 12% 8% 9%;
             text-align: center;
         }
 
@@ -245,23 +245,21 @@
             align-items: center;
             justify-content: center;
             flex: 1;
-            gap: 8px;
+            gap: 14px;
         }
 
         .editorial-title {
             font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-            letter-spacing: 0.1em;
-            font-weight: 500;
-            font-size: clamp(12px, 1.5vw, 16px);
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            font-size: clamp(14px, 1.8vw, 20px);
             color: var(--ink-main);
         }
 
-        .editorial-script {
-            font-family: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive;
-            font-style: italic;
-            font-size: clamp(18px, 2.3vw, 24px);
-            line-height: 1;
-            color: #6b433e;
+        .mini-tree-svg {
+            width: min(72%, 132px);
+            height: auto;
+            display: block;
         }
 
         .actions-group {
@@ -341,11 +339,10 @@
         }
         #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-        /* 像素小人 Kiss Pop-up 弹窗 */
         #kiss-popup {
             position: fixed;
             inset: 0;
-            background: rgba(16, 13, 12, 0.58);
+            background: rgba(16, 13, 12, 0.62);
             backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
@@ -373,7 +370,7 @@
             gap: 10px;
             transform: scale(0.86) translateY(12px);
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-            max-width: 88vw;
+            max-width: 90vw;
         }
 
         #kiss-popup.show .kiss-card {
@@ -381,8 +378,9 @@
         }
 
         #pixel-kiss-canvas {
-            width: 240px;
-            height: 120px;
+            width: min(76vw, 310px);
+            height: auto;
+            aspect-ratio: 88 / 36;
             image-rendering: pixelated;
             image-rendering: crisp-edges;
             border-radius: 8px;
@@ -426,8 +424,17 @@
                     <div class="crease-line-right"></div>
                     <div class="greeting-group">
                         <div class="editorial-title">Merry Christmas</div>
-                        <div class="editorial-script">and a</div>
-                        <div class="editorial-title">Happy New Year</div>
+                        <svg class="mini-tree-svg" viewBox="0 0 120 136" aria-hidden="true">
+                            <polygon points="60,6 65,18 78,19 68,27 71,39 60,32 49,39 52,27 42,19 55,18" fill="#e6b82e"/>
+                            <polygon points="60,26 24,78 96,78" fill="#5e9348"/>
+                            <polygon points="60,52 16,104 104,104" fill="#4f803c"/>
+                            <rect x="52" y="104" width="16" height="18" rx="2" fill="#7c5640"/>
+                            <circle cx="48" cy="68" r="3.5" fill="#c81d25"/>
+                            <circle cx="71" cy="71" r="3.5" fill="#f3d35b"/>
+                            <circle cx="38" cy="94" r="3.5" fill="#e88aa8"/>
+                            <circle cx="62" cy="91" r="3.5" fill="#c81d25"/>
+                            <circle cx="82" cy="96" r="3.5" fill="#f3d35b"/>
+                        </svg>
                     </div>
                     <div class="actions-group">
                         <button id="hug-btn" class="card-action-btn" type="button">
@@ -494,7 +501,7 @@
 
     <div id="kiss-popup" role="dialog" aria-modal="true" aria-label="像素小人亲亲动画">
         <div class="kiss-card">
-            <canvas id="pixel-kiss-canvas" width="60" height="30"></canvas>
+            <canvas id="pixel-kiss-canvas" width="88" height="36"></canvas>
             <div class="kiss-caption">我永远爱你宝贝 💋🤍</div>
             <div class="kiss-sub">点任意处关闭</div>
         </div>
@@ -520,7 +527,7 @@
         let isOpen = false;
         let toastTimer = null;
         let kissClicks = 0;
-        const REQUIRED_KISSES = 4;
+        const REQUIRED_KISSES = 5;
         let popupTimer = null;
         let pixelRaf = null;
 
@@ -642,7 +649,6 @@
             img.src = 'image.jpg';
         })();
 
-        // 绘制像素小人亲亲动画（左：浅金短发，右：棕长发，附小白狗彩蛋）
         function drawPixelHeart(x, y, color) {
             const pts = [
                 [1,0],[2,0],[4,0],[5,0],
@@ -656,27 +662,76 @@
             for (const [dx, dy] of pts) pctx.fillRect(x + dx, y + dy, 1, 1);
         }
 
-        function drawPixelCharacter(ox, oy, hairColor, longHair, kissing) {
+        // 左：浅金侧分短发（Silver）；右：棕长发微卷（Chelsea）
+        function drawPixelPerson(ox, oy, isChelsea, kissing) {
             pctx.fillStyle = '#f2d3be';
-            pctx.fillRect(ox + 2, oy + 4, 8, 8);
-            pctx.fillStyle = hairColor;
-            pctx.fillRect(ox + 1, oy + 1, 10, 4);
-            pctx.fillRect(ox + 1, oy + 4, 2, 4);
-            pctx.fillRect(ox + 9, oy + 4, 2, 4);
-            if (longHair) {
-                pctx.fillRect(ox, oy + 4, 2, 13);
-                pctx.fillRect(ox + 10, oy + 4, 2, 13);
+            pctx.fillRect(ox + 3, oy + 5, 10, 9);
+            pctx.fillStyle = '#e7b3a8';
+            pctx.fillRect(ox + 4, oy + 10, 2, 1);
+            pctx.fillRect(ox + 10, oy + 10, 2, 1);
+
+            if (!isChelsea) {
+                pctx.fillStyle = '#efe2a6';
+                pctx.fillRect(ox + 2, oy + 1, 12, 4);
+                pctx.fillRect(ox + 2, oy + 5, 2, 5);
+                pctx.fillRect(ox + 12, oy + 5, 2, 4);
+                pctx.fillRect(ox + 7, oy + 4, 5, 2);
+                pctx.fillStyle = '#2b2523';
+                pctx.fillRect(ox + 5, oy + 8, 2, 1);
+                pctx.fillRect(ox + 10, oy + 8, 2, 1);
+                pctx.fillStyle = kissing ? '#d63b4b' : '#9c5a57';
+                pctx.fillRect(ox + (kissing ? 12 : 7), oy + 11, 2, 1);
+                pctx.fillStyle = '#f4f2ed';
+                pctx.fillRect(ox + 2, oy + 14, 12, 8);
+                pctx.fillStyle = '#4a5262';
+                pctx.fillRect(ox + 4, oy + 22, 3, 5);
+                pctx.fillRect(ox + 9, oy + 22, 3, 5);
+            } else {
+                pctx.fillStyle = '#6c4534';
+                pctx.fillRect(ox + 2, oy + 1, 12, 4);
+                pctx.fillRect(ox + 1, oy + 4, 2, 16);
+                pctx.fillRect(ox + 13, oy + 4, 2, 16);
+                pctx.fillRect(ox + 2, oy + 19, 3, 3);
+                pctx.fillRect(ox + 11, oy + 19, 3, 3);
+                pctx.fillStyle = '#2b2523';
+                pctx.fillRect(ox + 4, oy + 8, 2, 1);
+                pctx.fillRect(ox + 9, oy + 8, 2, 1);
+                pctx.fillStyle = kissing ? '#d93f52' : '#b46266';
+                pctx.fillRect(ox + (kissing ? 2 : 7), oy + 11, 2, 1);
+                pctx.fillStyle = '#faf7f2';
+                pctx.fillRect(ox + 2, oy + 14, 12, 8);
+                pctx.fillStyle = '#4a5262';
+                pctx.fillRect(ox + 4, oy + 22, 3, 5);
+                pctx.fillRect(ox + 9, oy + 22, 3, 5);
             }
-            pctx.fillStyle = '#2b2523';
-            pctx.fillRect(ox + 4, oy + 7, 1, 1);
-            pctx.fillRect(ox + 7, oy + 7, 1, 1);
-            pctx.fillStyle = kissing ? '#d63b4b' : '#9c5a57';
-            pctx.fillRect(ox + 5, oy + 10, 2, 1);
-            pctx.fillStyle = '#f5f2eb';
-            pctx.fillRect(ox + 2, oy + 12, 8, 6);
-            pctx.fillStyle = '#3b4252';
-            pctx.fillRect(ox + 3, oy + 18, 2, 4);
-            pctx.fillRect(ox + 7, oy + 18, 2, 4);
+        }
+
+        // Beady：白毛马尔济斯；Pookie：椒盐/灰白迷你雪纳瑞
+        function drawBeady(ox, oy, bob) {
+            const y = oy + bob;
+            pctx.fillStyle = '#ffffff';
+            pctx.fillRect(ox + 1, y + 2, 8, 6);
+            pctx.fillRect(ox, y + 4, 2, 4);
+            pctx.fillRect(ox + 8, y + 4, 2, 4);
+            pctx.fillStyle = '#242222';
+            pctx.fillRect(ox + 3, y + 4, 1, 1);
+            pctx.fillRect(ox + 6, y + 4, 1, 1);
+            pctx.fillRect(ox + 4, y + 6, 2, 1);
+        }
+
+        function drawPookie(ox, oy, bob) {
+            const y = oy + bob;
+            pctx.fillStyle = '#7c7e83';
+            pctx.fillRect(ox + 1, y + 2, 9, 5);
+            pctx.fillStyle = '#4d4f54';
+            pctx.fillRect(ox, y + 1, 2, 4);
+            pctx.fillRect(ox + 9, y + 1, 2, 4);
+            pctx.fillStyle = '#f0eee9';
+            pctx.fillRect(ox + 2, y + 5, 7, 3);
+            pctx.fillStyle = '#1f1f21';
+            pctx.fillRect(ox + 3, y + 4, 1, 1);
+            pctx.fillRect(ox + 7, y + 4, 1, 1);
+            pctx.fillRect(ox + 5, y + 5, 2, 1);
         }
 
         function startPixelKissAnimation() {
@@ -684,34 +739,29 @@
             const start = performance.now();
             function frame(now) {
                 const t = (now - start) / 1000;
-                pctx.clearRect(0, 0, 60, 30);
+                pctx.clearRect(0, 0, 88, 36);
 
-                // 靠拢缓动
                 const progress = Math.min(1, t / 0.85);
                 const ease = 1 - Math.pow(1 - progress, 3);
-                const leftX = Math.round(6 + ease * 11);
-                const rightX = Math.round(42 - ease * 11);
+                const leftX = Math.round(14 + ease * 15);
+                const rightX = Math.round(58 - ease * 15);
                 const bob = Math.round(Math.sin(t * 7) * 1);
                 const kissing = progress > 0.82;
 
-                drawPixelCharacter(leftX, 6 + bob, '#efe1a8', false, kissing);
-                drawPixelCharacter(rightX, 6 - bob, '#6e4736', true, kissing);
+                drawPixelPerson(leftX, 4 + bob, false, kissing);
+                drawPixelPerson(rightX, 4 - bob, true, kissing);
 
-                // 角落小白狗彩蛋
-                pctx.fillStyle = '#ffffff';
-                pctx.fillRect(2, 23, 5, 4);
-                pctx.fillRect(5, 21, 3, 3);
-                pctx.fillStyle = '#222';
-                pctx.fillRect(6, 22, 1, 1);
+                const dogBob = Math.round(Math.sin(t * 5) * 1);
+                drawBeady(3, 27, dogBob);
+                drawPookie(74, 27, -dogBob);
 
-                // 中间跳动像素爱心
-                const heartY = Math.round(4 - (t % 1.2) * 3);
                 if (t > 0.35) {
-                    drawPixelHeart(27, Math.max(0, heartY), '#e02438');
+                    const hy = Math.max(0, Math.round(6 - (t % 1.2) * 4));
+                    drawPixelHeart(41, hy, '#e02438');
                 }
                 if (kissing && Math.sin(t * 10) > 0) {
-                    drawPixelHeart(21, 2, '#f49ac1');
-                    drawPixelHeart(33, 2, '#ffffff');
+                    drawPixelHeart(33, 2, '#f49ac1');
+                    drawPixelHeart(49, 2, '#ffffff');
                 }
 
                 pixelRaf = requestAnimationFrame(frame);
@@ -723,7 +773,7 @@
             kissPopup.classList.add('show');
             startPixelKissAnimation();
             if (popupTimer) clearTimeout(popupTimer);
-            popupTimer = setTimeout(() => closeKissPopup(), 4200);
+            popupTimer = setTimeout(() => closeKissPopup(), 4500);
         }
 
         function closeKissPopup() {
@@ -735,6 +785,17 @@
         }
 
         kissPopup.addEventListener('click', closeKissPopup);
+
+        function resetCardState() {
+            isOpen = false;
+            kissClicks = 0;
+            closeKissPopup();
+            card.classList.remove('is-open');
+            setTimeout(() => {
+                openHint.style.opacity = '1';
+                openHint.style.pointerEvents = 'auto';
+            }, 550);
+        }
 
         function syncAudioUI() { musicIcon.textContent = bgmAudio.paused ? '🎵' : '🎶'; }
         function playMp3Only() {
@@ -764,6 +825,7 @@
         card.addEventListener('click', (e) => {
             if (e.target.closest('#hug-btn') || e.target.closest('#close-btn')) return;
             if (!isOpen) {
+                kissClicks = 0;
                 isOpen = true;
                 card.classList.add('is-open');
                 openHint.style.opacity = '0';
@@ -775,12 +837,7 @@
 
         closeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            isOpen = false;
-            card.classList.remove('is-open');
-            setTimeout(() => {
-                openHint.style.opacity = '1';
-                openHint.style.pointerEvents = 'auto';
-            }, 550);
+            resetCardState();
         });
 
         hugBtn.addEventListener('click', (e) => {
@@ -790,7 +847,8 @@
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top;
             const emojis = ['💋', '😘', '🤍', '❤️', '💕', '✨'];
-            const count = kissClicks >= REQUIRED_KISSES ? 22 : 10;
+            const unlocked = kissClicks >= REQUIRED_KISSES;
+            const count = unlocked ? 22 : 10;
 
             for (let i = 0; i < count; i++) {
                 setTimeout(() => {
@@ -808,9 +866,8 @@
                 }, i * 65);
             }
 
-            if (kissClicks < REQUIRED_KISSES) {
-                const left = REQUIRED_KISSES - kissClicks;
-                showToast(`再亲 ${left} 下就解锁告白 💋`);
+            if (!unlocked) {
+                showToast(`再亲 ${REQUIRED_KISSES - kissClicks} 下就解锁告白 💋`);
             } else {
                 showToast('我永远爱你宝贝');
                 openKissPopup();
