@@ -10,38 +10,153 @@
             --ink-main: #353230;
             --red-cover: #c81d25;
         }
+
         * { box-sizing: border-box; }
+
         html, body {
-            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             font-family: 'Courier New', Courier, monospace;
             background-color: #262220;
             background-image:
                 repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 6px),
                 repeating-linear-gradient(0deg, rgba(0,0,0,0.24) 0px, rgba(0,0,0,0.08) 2px, rgba(255,255,255,0.03) 4px, transparent 6px),
                 radial-gradient(circle at 50% 45%, #463d38 0%, #27221f 58%, #161311 100%);
-            user-select: none; -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        #fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 35; }
-        .hud { position: fixed; top: 16px; right: 16px; z-index: 55; display: flex; gap: 8px; }
+
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .hud {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 55;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            max-width: 95vw;
+        }
+
         .glass-btn {
-            background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.24); color: #f8f4ef; padding: 6px 12px; border-radius: 999px;
-            font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #f8f4ef;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
         }
-        .scene { position: relative; z-index: 10; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; perspective: 1800px; }
+
+        .vol-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #f8f4ef;
+            font-size: 11.5px;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        #vol-slider {
+            width: 68px;
+            accent-color: #f5d061;
+            cursor: pointer;
+        }
+
+        .scene {
+            position: relative;
+            z-index: 10;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            perspective: 1800px;
+        }
+
         .card-wrapper {
-            --card-w: min(42vw, 310px); --card-h: min(74vh, 502px);
-            position: relative; width: var(--card-w); height: var(--card-h); flex-shrink: 0;
-            transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(0.25, 0.85, 0.3, 1.05); cursor: pointer;
+            --card-w: min(42vw, 310px);
+            --card-h: min(74vh, 502px);
+            position: relative;
+            width: var(--card-w);
+            height: var(--card-h);
+            flex-shrink: 0;
+            transform-style: preserve-3d;
+            transition: transform 1.1s cubic-bezier(0.25, 0.85, 0.3, 1.05);
+            cursor: pointer;
         }
-        @media (max-width: 640px) { .card-wrapper { --card-w: 44vw; --card-h: min(68vh, 430px); } }
-        .card-wrapper.is-open { transform: translateX(50%); cursor: default; }
-        .card-right-base, .card-front-flap { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-style: preserve-3d; }
-        .card-right-base { border-radius: 0 6px 6px 0; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28); }
-        .card-front-flap { transform-origin: left center; transition: transform 1.2s cubic-bezier(0.22, 0.85, 0.32, 1.04); z-index: 20; }
-        .card-wrapper.is-open .card-front-flap { transform: rotateY(-180deg); }
-        .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+
+        @media (max-width: 640px) {
+            .card-wrapper {
+                --card-w: 44vw;
+                --card-h: min(68vh, 430px);
+            }
+        }
+
+        .card-wrapper.is-open {
+            transform: translateX(50%);
+            cursor: default;
+        }
+
+        .card-right-base,
+        .card-front-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .card-right-base {
+            border-radius: 0 6px 6px 0;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+        }
+
+        .card-front-flap {
+            transform-origin: left center;
+            transition: transform 1.2s cubic-bezier(0.22, 0.85, 0.32, 1.04);
+            z-index: 20;
+        }
+
+        .card-wrapper.is-open .card-front-flap {
+            transform: rotateY(-180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+        }
+
         .paper-texture {
             background-color: var(--paper-base);
             background-image:
@@ -50,98 +165,152 @@
                 linear-gradient(135deg, rgba(246, 244, 239, 0.55) 0%, rgba(219, 217, 211, 0.55) 100%);
             background-size: 20px 20px, 13px 13px, 100% 100%;
         }
-        .cover-front { background: linear-gradient(145deg, #d8222a 0%, var(--red-cover) 60%, #a8141b 100%); border-radius: 2px 6px 6px 2px; box-shadow: inset 3px 0 8px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.5); z-index: 2; }
+
+        .cover-front {
+            background: linear-gradient(145deg, #d8222a 0%, var(--red-cover) 60%, #a8141b 100%);
+            border-radius: 2px 6px 6px 2px;
+            box-shadow: inset 3px 0 8px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
         .cover-svg { width: 100%; height: 100%; display: block; }
-        .inside-left { transform: rotateY(180deg); border-radius: 6px 0 0 6px; box-shadow: inset -16px 0 26px -12px rgba(45, 40, 36, 0.22); }
-        .inside-right { border-radius: 0 6px 6px 0; box-shadow: inset 16px 0 26px -12px rgba(45, 40, 36, 0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 9%; text-align: center; }
-        .crease-line-left { position: absolute; top: 0; right: 0; width: 28px; height: 100%; background: linear-gradient(270deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%); pointer-events: none; z-index: 10; }
-        .crease-line-right { position: absolute; top: 0; left: 0; width: 28px; height: 100%; background: linear-gradient(90deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%); pointer-events: none; z-index: 10; }
 
-        /* 左页手写图：自然融进纸面，不裁字、不报跨域错 */
+        .inside-left {
+            transform: rotateY(180deg);
+            border-radius: 6px 0 0 6px;
+            box-shadow: inset -16px 0 26px -12px rgba(45, 40, 36, 0.22);
+        }
+
+        .inside-right {
+            border-radius: 0 6px 6px 0;
+            box-shadow: inset 16px 0 26px -12px rgba(45, 40, 36, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 9%;
+            text-align: center;
+        }
+
+        .crease-line-left {
+            position: absolute;
+            top: 0; right: 0; width: 28px; height: 100%;
+            background: linear-gradient(270deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .crease-line-right {
+            position: absolute;
+            top: 0; left: 0; width: 28px; height: 100%;
+            background: linear-gradient(90deg, rgba(38, 34, 30, 0.22) 0%, rgba(38, 34, 30, 0.06) 50%, transparent 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* 退回自然的 multiply 融合 + 柔和边缘羽化，不硬抠、不露方框边 */
         .handwriting-frame {
-            position: relative; width: 100%; height: 100%; padding: 6% 5% 6% 6%;
-            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 5% 4% 5% 5%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--paper-base);
         }
+
         .handwriting-img {
-            width: 100%; height: 100%; object-fit: contain; object-position: center center;
-            display: block; pointer-events: none;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+            display: block;
+            pointer-events: none;
             mix-blend-mode: multiply;
-            filter: contrast(1.16) brightness(1.06) saturate(0.75);
-            -webkit-mask-image: radial-gradient(ellipse 94% 94% at 50% 50%, #000 76%, rgba(0,0,0,0.45) 92%, transparent 100%);
-            mask-image: radial-gradient(ellipse 94% 94% at 50% 50%, #000 76%, rgba(0,0,0,0.45) 92%, transparent 100%);
+            filter: contrast(1.14) brightness(1.04) saturate(0.88);
+            -webkit-mask-image:
+                linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
+                linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image:
+                linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
+                linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+            mask-composite: intersect;
         }
 
-        .tape-label { background: #e9e4d1; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); font-family: 'Courier New', Courier, monospace; font-weight: 700; letter-spacing: 0.14em; line-height: 1; position: absolute; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 1px; }
-        .greeting-group { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 8px; }
-        .editorial-title { font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; letter-spacing: 0.1em; font-weight: 500; font-size: clamp(12px, 1.5vw, 16px); color: var(--ink-main); }
-        .editorial-script { font-family: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive; font-style: italic; font-size: clamp(18px, 2.3vw, 24px); line-height: 1; color: #6b433e; }
-        .actions-group { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px; }
-        .card-action-btn { background: rgba(168, 44, 50, 0.08); border: 1px solid rgba(150, 48, 52, 0.26); color: #7d292d; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: Georgia, 'PingFang SC', sans-serif; }
-        .close-btn { background: transparent; border: 0; color: #7a6f68; font-size: 11px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
-        #open-hint { margin-top: 22px; color: #f5efe6; font-size: 16px; letter-spacing: 0.16em; transition: opacity 0.3s ease; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
-        .floating-heart { position: fixed; pointer-events: none; z-index: 60; animation: floatUpHeart 2.8s ease-out forwards; filter: drop-shadow(0 2px 6px rgba(220, 38, 38, 0.35)); }
-        @keyframes floatUpHeart {
-            0% { opacity: 1; transform: translate(-50%, 0) scale(0.65) rotate(0deg); }
-            30% { opacity: 1; transform: translate(calc(-50% + var(--drift-x, 10px)), -80px) scale(1.15) rotate(var(--rot, 12deg)); }
-            100% { opacity: 0; transform: translate(calc(-50% + var(--drift-x2, -20px)), -280px) scale(0.85) rotate(calc(var(--rot, 12deg) * -1)); }
+        .tape-label {
+            background: #e9e4d1;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            line-height: 1;
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 1px;
         }
-        #hug-toast {
-            position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 16px); background: rgba(246, 243, 236, 0.95);
-            color: #6b2427; padding: 10px 20px; border-radius: 999px; font-size: 13px;
-            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none;
-            transition: opacity 0.35s ease, transform 0.35s ease; z-index: 70; white-space: nowrap;
+
+        .greeting-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 8px;
         }
-        #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
-    </style>
-</head>
-<body>
-    <audio id="bgm-audio" src="aespajgb.mp3" preload="auto" loop playsinline></audio>
-    <canvas id="fx-canvas"></canvas>
 
-    <div class="hud">
-        <button id="snow-toggle" class="glass-btn" type="button"><span>❄️</span><span id="snow-text">来点雪花吧😉</span></button>
-        <button id="music-toggle" class="glass-btn" type="button"><span id="music-icon">🎵</span><span id="music-text">aespajgb.mp3</span></button>
-    </div>
+        .editorial-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+            font-size: clamp(12px, 1.5vw, 16px);
+            color: var(--ink-main);
+        }
 
-    <div class="scene">
-        <div id="christmas-card" class="card-wrapper">
-            <div class="card-right-base">
-                <div class="card-face paper-texture inside-right">
-                    <div class="crease-line-right"></div>
-                    <div class="greeting-group">
-                        <div class="editorial-title">Merry Christmas</div>
-                        <div class="editorial-script">and a</div>
-                        <div class="editorial-title">Happy New Year</div>
-                    </div>
-                    <div class="actions-group">
-                        <button id="hug-btn" class="card-action-btn" type="button"><span>give me kiss &amp; hug</span><span>💋🤍</span></button>
-                        <button id="close-btn" class="close-btn" type="button">合上贺卡</button>
-                    </div>
-                </div>
-            </div>
-            <div class="card-front-flap">
-                <div class="card-face cover-front">
-                    <svg class="cover-svg" viewBox="0 0 300 486" preserveAspectRatio="xMidYMid slice">
-                        <path d="M0,486 L0,115 L36,62 L44,72 L56,56 L92,115 L125,168 L112,175 L154,238 L138,244 L178,308 L158,314 L198,376 L174,382 L222,448 L195,455 L245,486 Z" fill="#78bc42"/>
-                        <path d="M2,130 Q38,85 52,58 L95,128 Q128,175 148,218 L128,225 Q162,272 178,315 L154,322 Q188,370 205,408 L178,415 Q215,458 238,486 L0,486 Z" fill="#72b53e"/>
-                        <polygon points="44,18 51,34 69,36 55,47 59,64 44,55 29,64 33,47 19,36 37,34" fill="#ffe824" stroke="#f5d000" stroke-width="0.5"/>
-                        <path d="M0,165 C18,168 30,152 24,142 C18,132 10,148 22,162 C36,178 65,168 82,154" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <path d="M0,248 C18,255 32,242 26,228 C20,214 10,236 28,248 C52,264 78,244 74,232 C70,220 56,238 78,250 C102,262 126,248 138,236" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <path d="M0,338 C16,348 34,335 28,318 C22,300 8,328 30,342 C58,360 88,338 84,324 C80,310 64,332 90,345 C120,360 148,342 162,326" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <path d="M0,455 C20,468 36,445 26,432 C16,419 8,448 32,462 C62,478 82,452 72,440 C62,428 54,458 84,468 C118,478 140,456 155,445" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <circle cx="48" cy="108" r="8" fill="#f49ac1"/><circle cx="24" cy="196" r="8.5" fill="#e61c24"/><circle cx="8" cy="296" r="9.5" fill="#ffe824"/><circle cx="38" cy="402" r="9.5" fill="#e61c24"/>
-                        <g fill="#ffe824" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5"><circle cx="18" cy="148" r="6.5"/><circle cx="66" cy="162" r="6.5"/><circle cx="48" cy="348" r="6.5"/></g>
-                        <g fill="#f49ac1" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5"><circle cx="28" cy="238" r="7"/><circle cx="118" cy="238" r="7"/></g>
-                        <g transform="translate(8, 0)">
-                            <circle cx="224" cy="264" r="14" fill="#f1f1ef"/><path d="M214,254 Q228,248 236,260 Q238,274 224,276" fill="#f1f1ef"/>
-                            <path d="M126,282 C136,272 172,272 185,280 L175,302 C152,312 128,312 118,302 Z" fill="#cfccc5"/><path d="M118,302 C110,296 112,282 122,280 C128,284 128,298 118,302 Z" fill="#1d44a8"/>
-                            <ellipse cx="184" cy="236" rx="44" ry="62" transform="rotate(-10 184 236)" fill="#cfccc5"/><path d="M150,204 C162,218 164,252 146,272 C138,256 138,224 150,204 Z" fill="#ebeae6"/>
-                            <path d="M168,200 C145,204 122,204 114,210 C106,216 108,226 118,226 C132,226 154,224 172,220 Z" fill="#cfccc5"/>
-                            <circle cx="195" cy="146" r="24" fill="#a8a4a0"/><path d="M188,136 C202,134 210,146 206,158 C198,158 190,150 188,136 Z" fill="#f4f3ef"/>
-                            <circle cx="110" cy="130" r="24" fill="#a8a4a0"/><path d="M106,120 C118,118 126,128 122,140 C114,142 106,134 106,120 Z" fill="#f4f3ef"/>
-                            <ellipse cx="152" cy="158" rx="45" ry="42" fill="#cfccc5"/><path d="M116,120 L166,64 L196,134 Z" fill="#2b59c3"/>
-                            <circle cx="166" cy="58" r="10" fill="#f2f3f5"/><circle cx="160" cy="54" r="6" fill="#f2f3f5"/><circle cx="172" cy="54" r="6" fill="#f2f3f5"/><circle cx="162" cy="64" r="6" fill="#f2f3f5"/><circle cx="171" cy="63" r="6" fill="#f2f3f5"/>
-                            <path d="M110,126 C132,114 176,120 198,138 C202,144 196,154 188,150 C166,134 134,130 114,140 C106,142 104,130 110,126 Z" fill="#f2f3f5"/>
-                            <circle cx="128" cy="160" r="3" fill="#1c1c1c"/><circle cx="178" cy="168" r="3" fill="#1c1c1c"/>
-                            <ellipse cx="150" cy="1
+        .editorial-script {
+            font-family: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive;
+            font-style: italic;
+            font-size: clamp(18px, 2.3vw, 24px);
+            line-height: 1;
+            color: #6b433e;
+        }
+
+        .actions-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .card-action-btn {
+            background: rgba(168, 44, 50, 0.08);
+            border: 1px solid rgba(150, 48, 52, 0.26);
+            color: #7d292d;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: Georgia, 'PingFang SC', sans-serif;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 0;
+            color: #7a6f68;
+            font-size: 11px;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            cursor: pointer;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+
+        #open-hint {
