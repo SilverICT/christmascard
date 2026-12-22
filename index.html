@@ -42,7 +42,7 @@
             position: fixed;
             top: 16px;
             right: 16px;
-            z-index: 50;
+            z-index: 60;
             display: flex;
             flex-wrap: wrap;
             justify-content: flex-end;
@@ -117,6 +117,7 @@
         .card-right-base {
             border-radius: 0 6px 6px 0;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+            z-index: 1;
         }
 
         .card-front-flap {
@@ -150,15 +151,20 @@
             background: linear-gradient(145deg, #d8222a 0%, var(--red-cover) 60%, #a8141b 100%);
             border-radius: 2px 6px 6px 2px;
             box-shadow: inset 3px 0 8px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.5);
-            z-index: 2;
+            z-index: 5;
         }
 
-        .cover-svg { width: 100%; height: 100%; display: block; }
+        .cover-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
 
         .inside-left {
             transform: rotateY(180deg);
             border-radius: 6px 0 0 6px;
             box-shadow: inset -16px 0 26px -12px rgba(45, 40, 36, 0.22);
+            z-index: 4;
         }
 
         .inside-right {
@@ -291,7 +297,7 @@
         .floating-heart {
             position: fixed;
             pointer-events: none;
-            z-index: 60;
+            z-index: 70;
             animation: floatUpHeart 2.8s ease-out forwards;
             filter: drop-shadow(0 2px 6px rgba(220, 38, 38, 0.35));
         }
@@ -317,7 +323,7 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.35s ease, transform 0.35s ease;
-            z-index: 70;
+            z-index: 80;
             white-space: nowrap;
         }
         #hug-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -330,49 +336,4 @@
 
     <div class="hud">
         <button id="replay-ink" class="glass-btn" type="button">✍️ 重播笔迹</button>
-        <button id="snow-toggle" class="glass-btn" type="button">
-            <span>❄️</span>
-            <span id="snow-text">雪花：柔</span>
-        </button>
-        <button id="music-toggle" class="glass-btn" type="button">
-            <span id="music-icon">🎵</span>
-            <span id="music-text">aespajgb.mp3</span>
-        </button>
-    </div>
-
-    <div class="scene">
-        <div id="christmas-card" class="card-wrapper">
-            <div class="card-right-base">
-                <div class="card-face paper-texture inside-right">
-                    <div class="crease-line-right"></div>
-                    <div class="greeting-group">
-                        <div class="editorial-title">Merry Christmas</div>
-                        <div class="editorial-script">and a</div>
-                        <div class="editorial-title">Happy New Year</div>
-                    </div>
-                    <div class="actions-group">
-                        <button id="hug-btn" class="card-action-btn" type="button">
-                            <span>give me kiss and love</span>
-                            <span>💋🤍</span>
-                        </button>
-                        <button id="close-btn" class="close-btn" type="button">合上贺卡</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card-front-flap">
-                <div class="card-face cover-front">
-                    <svg class="cover-svg" viewBox="0 0 300 486" preserveAspectRatio="xMidYMid slice">
-                        <path d="M0,486 L0,115 L36,62 L44,72 L56,56 L92,115 L125,168 L112,175 L154,238 L138,244 L178,308 L158,314 L198,376 L174,382 L222,448 L195,455 L245,486 Z" fill="#78bc42"/>
-                        <path d="M2,130 Q38,85 52,58 L95,128 Q128,175 148,218 L128,225 Q162,272 178,315 L154,322 Q188,370 205,408 L178,415 Q215,458 238,486 L0,486 Z" fill="#72b53e"/>
-                        <polygon points="44,18 51,34 69,36 55,47 59,64 44,55 29,64 33,47 19,36 37,34" fill="#ffe824" stroke="#f5d000" stroke-width="0.5"/>
-                        <path d="M0,165 C18,168 30,152 24,142 C18,132 10,148 22,162 C36,178 65,168 82,154" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <path d="M0,248 C18,255 32,242 26,228 C20,214 10,236 28,248 C52,264 78,244 74,232 C70,220 56,238 78,250 C102,262 126,248 138,236" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <path d="M0,338 C16,348 34,335 28,318 C22,300 8,328 30,342 C58,360 88,338 84,324 C80,310 64,332 90,345 C120,360 148,342 162,326" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <path d="M0,455 C20,468 36,445 26,432 C16,419 8,448 32,462 C62,478 82,452 72,440 C62,428 54,458 84,468 C118,478 140,456 155,445" fill="none" stroke="#1f2922" stroke-width="1.4"/>
-                        <circle cx="48" cy="108" r="8" fill="#f49ac1"/>
-                        <circle cx="24" cy="196" r="8.5" fill="#e61c24"/>
-                        <circle cx="8" cy="296" r="9.5" fill="#ffe824"/>
-                        <circle cx="38" cy="402" r="9.5" fill="#e61c24"/>
-                        <g fill="#ffe824" stroke="#fff" stroke-width="0.6" stroke-dasharray="1.5 1.5">
-                            <circle
+        <button
